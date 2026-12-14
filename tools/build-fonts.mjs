@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 按 index.html 里实际出现的字符，把三套字体裁成 woff2 自托管。
+// 按落地页实际出现的字符裁剪自托管的 woff2 字体。
 // 用法：node tools/build-fonts.mjs [字体源目录]
 // 依赖 subset-font、fontkit：装在本项目，或用 MODULES_DIR 指向已有 node_modules。
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -23,7 +23,8 @@ const visible = html
   .replace(/<style[\s\S]*?<\/style>/g, '')
   .replace(/<svg[\s\S]*?<\/svg>/g, ' ')
   .replace(/<[^>]+>/g, ' ');
-const chars = new Set(visible);
+const feedback = readFileSync(join(root, 'main.js'), 'utf8').match(/[\p{Script=Han}]+/gu);
+const chars = new Set(visible + (feedback ?? []).join(''));
 for (const c of ' abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789') chars.add(c);
 for (const c of '→·…—–-−×%/:.()[]{}<>"\'`=+,;!?&@#$*_^~\\|') chars.add(c);
 const text = [...chars].sort().join('');

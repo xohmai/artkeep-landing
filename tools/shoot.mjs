@@ -21,6 +21,7 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
 };
 
 const server = createServer(async (req, res) => {
@@ -52,7 +53,6 @@ const browser = await puppeteer.launch({
   args: ['--hide-scrollbars', '--force-color-profile=srgb'],
 });
 const problems = [];
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const watch = (page, name) => {
   page.on('console', (m) => ['error', 'warning'].includes(m.type()) && problems.push(`[${name}] console.${m.type()}: ${m.text()}`));
@@ -61,146 +61,171 @@ const watch = (page, name) => {
   page.on('response', (r) => r.status() >= 400 && problems.push(`[${name}] HTTP ${r.status()}: ${r.url()}`));
 };
 
-const shots = [
-  { name: 'desktop', viewport: { width: 1440, height: 900 } },
-  { name: 'tablet', viewport: { width: 820, height: 1180 } },
-  { name: 'mobile', viewport: { width: 390, height: 844 }, isMobile: true },
-];
-
-for (const shot of shots) {
+async function inspect(device, width, height, theme) {
+  const name = `${device}-${theme}`;
   const page = await browser.newPage();
-  await page.setViewport(shot.viewport);
-  if (shot.isMobile) {
-    await page.setUserAgent(
-      'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
-    );
-  }
-  watch(page, shot.name);
+  watch(page, name);
+  const check = (ok, message) => { if (!ok) problems.push(`[${name}] ${message}`); };
+  const shot = async (label, fullPage = false) => {
+    // 等待快速跳转后吸顶导航和独立图层都完成合成。
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    await page.screenshot({ path: join(outDir, `${name}-${label}.png`), fullPage });
+  };
+  await page.setViewport({ width, height, isMobile: width < 740, hasTouch: width < 740 });
+  // 即使系统偏好浅色，首次访问也应遵循产品默认值。
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
   await page.goto(base, { waitUntil: 'networkidle0' });
-  await page.evaluate(() => document.fonts.ready);
-  await wait(1500);
-  await page.screenshot({ path: join(outDir, `${shot.name}-hero.png`) });
-
-  // 逐屏截图：滚到每个区块顶部（留出导航高度）
-  for (const id of ['library', 'why', 'product', 'formats', 'story', 'start', 'cli', 'mcp', 'deploy', 'security', 'closing']) {
-    await page.evaluate((elId) => {
-      const top = document.getElementById(elId).getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top, behavior: 'instant' });
-    }, id);
-    await wait(900);
-    await page.screenshot({ path: join(outDir, `${shot.name}-${id}.png`) });
+  const activeTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  check(await activeTheme() === 'dark', '首次访问应为深色');
+  if (theme === 'light') {
+    if (width < 740) await page.tap('#theme-toggle');
+    else await page.click('#theme-toggle');
+    check(await activeTheme() === 'light', '未切换到浅色');
+    await page.mouse.move(0, 0);
+    await page.reload({ waitUntil: 'networkidle0' });
+    check(await activeTheme() === 'light', '刷新后未保留主题');
   }
-
-  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await wait(400);
-  await page.screenshot({ path: join(outDir, `${shot.name}-full.png`), fullPage: true });
-
+  await page.evaluate(() => document.fonts.ready);
+  const colors = await page.evaluate(() => {
+    const read = (selector, prop) => {
+      const rgb = getComputedStyle(document.querySelector(selector))[prop];
+      return '#' + rgb.match(/\d+/g).map((channel) => Number(channel).toString(16).padStart(2, '0')).join('');
+    };
+    return [read('body', 'backgroundColor'), read('.tour', 'backgroundColor'), read('th', 'backgroundColor'),
+      read('body', 'color'), read('.primary', 'backgroundColor'), read('h1 em', 'color'), read('.brand svg', 'color'),
+      document.querySelector('meta[name="theme-color"]').content];
+  });
+  const expected = theme === 'dark'
+    ? ['#0e0d0b', '#151310', '#1d1a15', '#f3eee4', '#e0a14e', '#e0a14e', '#f3eee4', '#0e0d0b']
+    : ['#f3efe6', '#ebe6da', '#e5dfd2', '#1b1813', '#b06c20', '#7d4f10', '#14120f', '#f3efe6'];
+  check(colors.every((c, i) => c === expected[i]), `页面配色偏离主题规范 ${colors.join(' ')}`);
   const report = await page.evaluate(() => {
-    const rectOf = (sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
-    };
-    const inside = (child, parent) => {
-      const c = rectOf(child);
-      const p = rectOf(parent);
-      return !!(c && p && c.x >= p.x - 1 && c.x + c.w <= p.x + p.w + 1 && c.y >= p.y - 1 && c.y + c.h <= p.y + p.h + 1);
-    };
-    const overflow = [...document.querySelectorAll('body *')]
-      .filter((el) => {
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && (r.right > window.innerWidth + 1 || r.left < -1);
-      })
-      .slice(0, 6)
-      .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`);
+    const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
+    const hashes = [...document.querySelectorAll('[href^="#"]')].map((el) => el.getAttribute('href').slice(1));
     return {
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-      docHeight: document.documentElement.scrollHeight,
-      fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
-      artInsideClosing: inside('.closing__art', '.closing__inner'),
-      // 首屏的评论小卡片贴在截图的下沿上，可以压住一点点，不能盖住截图的内容
-      chipAtShotBottom: (() => {
-        const chip = rectOf('.hero__layer--chip');
-        const shot = rectOf('.hero__shot');
-        return !!(chip && shot && chip.y >= shot.y + shot.h - 40);
-      })(),
-      stageVisible: (() => {
-        const stage = document.querySelector('.story__stage');
-        return stage ? getComputedStyle(stage).display !== 'none' : null;
-      })(),
-      inlinePanels: document.querySelectorAll('.spanel--inline').length,
-      overflow,
+      width: document.documentElement.scrollWidth,
+      height: document.documentElement.scrollHeight,
+      broken: hashes.filter((id) => !ids.includes(id)),
+      duplicate: ids.filter((id, index) => ids.indexOf(id) !== index),
+      loaded: [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family),
     };
   });
-  console.log(shot.name, JSON.stringify(report));
+  console.log(name, report);
+  check(report.width === width, '页面横向溢出');
+  check(!report.broken.length && !report.duplicate.length, '检查图标和锚点 ID');
+  await page.waitForSelector('.stack.moving', { timeout: 3000 });
+  const stack = await page.evaluate(() => {
+    const el = document.querySelector('.stack');
+    const images = [...el.querySelectorAll('img')];
+    const animations = el.getAnimations({ subtree: true });
+    return {
+      ready: images.length === 3 && images.every((img) => img.naturalWidth > 0),
+      floats: animations.filter((a) => a.animationName === 'hover-plate' && a.playState === 'running').length,
+      height: el.offsetHeight,
+    };
+  });
+  check(stack.ready && stack.floats === 3, '首屏三层动效未正常加载');
+  const aligned = () => page.evaluate(() => {
+    const logo = document.querySelector('.slate img').getBoundingClientRect();
+    const bars = document.querySelector('.chart rect').parentElement.getBoundingClientRect();
+    return Math.abs(logo.left + logo.width * .502 - (bars.left + bars.width / 2)) < .5;
+  });
+  check(await aligned(), '纸面图表与顶层标志未对齐');
+  await shot('hero');
+  if (width >= 740) {
+    const art = await page.$eval('.stack', (el) => el.getBoundingClientRect().toJSON());
+    await page.mouse.move(art.left + art.width * .8, art.top + art.height / 2);
+    await page.evaluate(() => Promise.all(document.querySelector('.stack').getAnimations({ subtree: true })
+      .filter((animation) => animation.transitionProperty === 'translate').map((animation) => animation.finished)));
+    check(await aligned(), '鼠标移动后纸面图表偏离中轴');
+    await page.mouse.move(0, 0);
+  }
+  await page.evaluate(() => document.querySelector('#story').scrollIntoView({ behavior: 'instant' }));
+  await page.waitForSelector('.stack[data-paused]', { timeout: 2000 });
+  check(await page.$eval('.stack', (el) => el.getAnimations({ subtree: true }).every((a) => a.playState === 'paused')), '离屏后动画未暂停');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.waitForSelector('.stack:not([data-paused])', { timeout: 2000 });
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
+  check(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === 'auto'), '减少动态效果时应停用平滑滚动');
+  check(await page.$eval('.stack', (el, h) => !el.getAnimations({ subtree: true }).length && el.offsetHeight === h, stack.height), '静态模式应停用首屏动效并保持原尺寸');
+  check(await aligned(), '静态模式下纸面图表偏离中轴');
+  for (const id of ['product', 'story', 'formats', 'start', 'faq', 'top']) {
+    await page.evaluate((anchor) => document.getElementById(anchor).scrollIntoView(), id);
+    await page.evaluate(() => document.querySelector('.screen img').decode());
+    if (id !== 'top') await shot(id);
+  }
+  await shot('full', true);
+
+  if (width < 740) {
+    await page.tap('#nav-toggle');
+    await shot('menu');
+    await page.tap('#nav-menu a[href="#start"]');
+    check(await page.evaluate(() => location.hash === '#start' && !document.querySelector('#nav-menu').offsetHeight), '移动菜单跳转失败');
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
+
+  await page.click('#demo');
+  await page.waitForSelector('dialog[open]', { timeout: 2000 });
+  await page.keyboard.press('ArrowRight');
+  await page.evaluate(() => document.querySelector('dialog img').decode());
+  check(await page.evaluate(() => document.querySelector('dialog img').src.endsWith('app-detail.webp')), '演示翻页失败');
+  await shot('demo');
+  await page.click('.zoom');
+  check(await page.evaluate(() => document.querySelector('.viewer-image').scrollWidth > document.querySelector('.viewer-image').clientWidth), '截图未放大');
+  await page.keyboard.press('Escape');
+  check(await page.evaluate(() => !document.querySelector('dialog').open && document.activeElement.id === 'demo'), '预览关闭后焦点未还原');
+
+  await page.click('.format-list a');
+  for (let index = 0; index < 8; index++) {
+    const matches = await page.evaluate(async (i) => {
+      const img = document.querySelector('dialog img');
+      await img.decode();
+      return img.src === document.querySelectorAll('.format-list a')[i].href;
+    }, index);
+    check(matches, `格式预览 ${index + 1} 错误`);
+    if (index === 2) await shot('spreadsheet');
+    await page.click('.next');
+  }
+  await page.click('.close');
+
+  await page.evaluate(() => document.querySelectorAll('details').forEach((el) => { el.open = true; }));
+  check(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth), '展开技术文档后页面横向溢出');
+  // 检查复制的内容，同时避免改写运行测试的电脑上的剪贴板。
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = async (text) => { window.copiedCommand = text; };
+  });
+  await page.click('#deploy .copy');
+  await page.waitForSelector('#deploy .copy.success', { timeout: 2000 });
+  check(await page.evaluate(() => window.copiedCommand === 'git clone https://github.com/xohmai/artkeep.git\ncd artkeep\ndocker compose up -d'), '部署命令复制不完整');
+  const invalid = await page.evaluate(async () => {
+    const targets = [...document.querySelectorAll('a[href^="assets/"]')];
+    const states = await Promise.all(targets.map(async ({ href }) => {
+      const image = new Image();
+      image.src = href;
+      try { await image.decode(); } catch { return href; }
+    }));
+    return states.filter(Boolean);
+  });
+  check(!invalid.length, `截图无法加载 ${invalid.join(', ')}`);
+  if (theme === 'light') {
+    await page.click('#theme-toggle');
+    check(await activeTheme() === 'dark', '未切换回深色');
+    await page.evaluate(() => localStorage.removeItem('artkeep-theme'));
+  }
   await page.close();
 }
 
-// 桌面端补充状态：导航悬停菜单、画廊中段、叙事第 2/3 步、遮罩展开中、减少动态效果
-const page = await browser.newPage();
-await page.setViewport({ width: 1440, height: 900 });
-watch(page, 'states');
-await page.goto(base, { waitUntil: 'networkidle0' });
-await page.evaluate(() => document.fonts.ready);
-await wait(1500);
-
-await page.hover('.nav__item--has-menu:nth-child(2) .nav__trigger');
-await wait(500);
-await page.screenshot({ path: join(outDir, 'state-nav-hover.png'), clip: { x: 0, y: 0, width: 1440, height: 420 } });
-await page.mouse.move(700, 600);
-
-const scrollTo = async (y) => {
-  await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-  await wait(700);
-};
-const pos = await page.evaluate(() => {
-  const top = (id) => document.getElementById(id).getBoundingClientRect().top + window.scrollY;
-  const track = document.querySelector('.gallery__track');
-  return { formats: top('formats'), range: track.scrollWidth - document.querySelector('.gallery__viewport').clientWidth };
-});
-await scrollTo(pos.formats + pos.range * 0.5);
-await page.screenshot({ path: join(outDir, 'state-gallery-mid.png') });
-await scrollTo(pos.formats + pos.range * 0.98);
-await page.screenshot({ path: join(outDir, 'state-gallery-end.png') });
-
-const stepTops = await page.evaluate(() =>
-  [...document.querySelectorAll('.story__step')].map((el) => el.getBoundingClientRect().top + window.scrollY + el.offsetHeight / 2 - window.innerHeight / 2),
-);
-await scrollTo(stepTops[0]);
-await page.screenshot({ path: join(outDir, 'state-story-1.png') });
-await scrollTo(stepTops[1]);
-await page.screenshot({ path: join(outDir, 'state-story-2.png') });
-await scrollTo(stepTops[2]);
-await page.screenshot({ path: join(outDir, 'state-story-3.png') });
-
-const secTop = await page.evaluate(() => document.querySelector('.sec__panel').getBoundingClientRect().top + window.scrollY);
-await scrollTo(secTop - 900 * 0.52);
-await page.screenshot({ path: join(outDir, 'state-mask-mid.png') });
-await scrollTo(secTop - 40);
-await page.screenshot({ path: join(outDir, 'state-mask-open.png') });
-await page.close();
-
-// 减少动态效果：开场、视差、跑马灯都不应残留动画
-const calm = await browser.newPage();
-await calm.setViewport({ width: 1440, height: 900 });
-await calm.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
-watch(calm, 'reduced-motion');
-await calm.goto(base, { waitUntil: 'networkidle0' });
-await calm.evaluate(() => document.fonts.ready);
-await wait(600);
-const calmReport = await calm.evaluate(() => ({
-  nativeGallery: document.documentElement.classList.contains('js--native-gallery'),
-  galleryHeight: document.querySelector('#formats').style.height || 'auto',
-  hiddenReveal: [...document.querySelectorAll('[data-reveal]')].filter((el) => getComputedStyle(el).opacity !== '1').length,
-  heroEnterHidden: [...document.querySelectorAll('.hero [data-enter]')].filter((el) => getComputedStyle(el).opacity !== '1').length,
-  marqueeAnimation: getComputedStyle(document.querySelector('.marquee__track')).animationName,
-}));
-console.log('reduced-motion', JSON.stringify(calmReport));
-await calm.screenshot({ path: join(outDir, 'reduced-motion.png'), fullPage: true });
-await calm.close();
-
-await browser.close();
-server.close();
-console.log(problems.length ? 'PROBLEMS:\n' + problems.join('\n') : 'no console/network problems');
+try {
+  for (const theme of ['dark', 'light']) {
+    await inspect('desktop', 1440, 900, theme);
+    await inspect('tablet', 820, 1180, theme);
+    await inspect('mobile', 390, 844, theme);
+  }
+} finally {
+  await browser.close();
+  server.close();
+}
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exitCode = 1;
+} else console.log('Layout, interactions, and assets passed.');

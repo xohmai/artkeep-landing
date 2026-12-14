@@ -1,1097 +1,422 @@
 <!doctype html>
-<html lang="zh-CN" class="no-js">
+<html lang="zh-CN" data-theme="dark">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Artkeep — 给人和 agent 共用的自部署工件库</title>
-<meta name="description" content="给人和 agent 共用的自部署工件库。用命令行或 MCP 把报告、表格、网页发布成带版本的工件，拿到一个固定链接；同事在浏览器里直接查阅、评论、分享，别的 agent 能读回来接着做。">
-<meta name="theme-color" content="#0E0D0B">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Artkeep — 给人和 agent 共用的自部署工件库">
-<meta property="og:description" content="一条命令发布带版本的工件，在浏览器里直接查阅、评论、分享；其他 agent 能按需读回来。">
-<meta property="og:image" content="assets/og.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css">
-<script>
-  document.documentElement.classList.replace('no-js', 'js');
-  // 窄屏或系统开启「减少动态效果」时，画廊不做滚动联动，首屏就不必先闪一下再切换
-  if (window.matchMedia('(max-width: 900px), (prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('js--native-gallery');
-  }
-  // 标题和代码字体提前预加载。只在 http(s) 下加：双击打开（file://）时带 crossorigin 的预加载会被拦掉并报错
-  if (/^https?:$/.test(location.protocol)) {
-    ['jetbrains-mono', 'noto-serif-sc'].forEach((name) => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.as = 'font';
-      link.type = 'font/woff2';
-      link.crossOrigin = 'anonymous';
-      link.href = `assets/fonts/${name}.woff2`;
-      document.head.appendChild(link);
-    });
-  }
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artkeep — 你和 Agent 的共享工件库</title>
+  <meta name="description" content="开源、可自部署的工件库。通过网页、CLI 或 MCP 发布报告、表格、网页和代码。团队在线预览、评论和分享，Agent 读取反馈后继续更新。">
+  <meta name="theme-color" content="#0e0d0b">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Artkeep — 你和 Agent 的共享工件库">
+  <meta property="og:description" content="用一条固定链接分享报告、表格、网页和代码。团队在线查阅和评论，Agent 读取反馈后继续更新。">
+  <meta property="og:image" content="assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script>
+    // 在加载样式之前恢复用户选择，首次访问始终使用深色。
+    try {
+      if (localStorage.getItem('artkeep-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f3efe6';
+        document.querySelector('link[rel="icon"]').href = 'assets/favicon-light.svg';
+      }
+    } catch { /* 禁用本地存储时仍可在当前页切换主题。 */ }
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+  <noscript><style>
+    #theme-toggle { display: none; }
+    @media (max-width: 740px) {
+      #nav-toggle { display: none; }
+      #nav-toggle[aria-expanded=false] + #nav-menu { display: flex; position: static; width: 100%; order: 1; justify-content: space-between; padding: 0; box-shadow: none; }
+      #nav-menu a { border: none; font-size: 14px; }
+      .nav-bar { height: auto; padding-top: 14px; gap: 4px; flex-wrap: wrap; }
+      .site-header { position: static; }
+    }
+  </style></noscript>
 </head>
 <body id="top">
-
-<a class="skip" href="#main">跳到主要内容</a>
-
-<!-- 图标精灵：由 tools/build-icons.mjs 从 lucide-static（ISC）生成并内联，双击打开也能用 -->
-<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="logo" viewBox="0 0 32 32">
+    <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z"/>
+    <path d="M2.5 16 16 22.5 29.5 16M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.45-5.3 5.73.41.36.78 1.07.78 2.16l-.02 3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+  </symbol>
 <!-- icons:start -->
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
 <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
 <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
-<symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" /></symbol>
-<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></symbol>
-<symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" /><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" /></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
-<symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6" /><path d="m8 6-6 6 6 6" /></symbol>
-<symbol id="i-container" viewBox="0 0 24 24"><path d="M22 7.7c0-.6-.4-1.2-.8-1.5l-6.3-3.9a1.72 1.72 0 0 0-1.7 0l-10.3 6c-.5.2-.9.8-.9 1.4v6.6c0 .5.4 1.2.8 1.5l6.3 3.9a1.72 1.72 0 0 0 1.7 0l10.3-6c.5-.3.9-1 .9-1.5Z" /><path d="M10 21.9V14L2.1 9.1" /><path d="m10 14 11.9-6.9" /><path d="M14 19.8v-8.1" /><path d="M18 17.5V9.4" /></symbol>
+<symbol id="i-circle-play" viewBox="0 0 24 24"><path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z" /><circle cx="12" cy="12" r="10" /></symbol>
 <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
-<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" /><circle cx="12" cy="12" r="3" /></symbol>
-<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /></symbol>
-<symbol id="i-file-code" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 12.5 8 15l2 2.5" /><path d="m14 12.5 2 2.5-2 2.5" /></symbol>
+<symbol id="i-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></symbol>
+<symbol id="i-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M12 18v-6" /><path d="m9 15 3 3 3-3" /></symbol>
+<symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M8 13h2" /><path d="M14 13h2" /><path d="M8 17h2" /><path d="M14 17h2" /></symbol>
 <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
+<symbol id="i-file-type" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M11 18h2" /><path d="M12 12v6" /><path d="M9 13v-.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 .5.5v.5" /></symbol>
 <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></symbol>
-<symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
-<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
-<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+<symbol id="i-maximize-2" viewBox="0 0 24 24"><path d="M15 3h6v6" /><path d="m21 3-7 7" /><path d="m3 21 7-7" /><path d="M9 21H3v-6" /></symbol>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
-<symbol id="i-message-square" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /></symbol>
-<symbol id="i-scan-line" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><path d="M7 12h10" /></symbol>
-<symbol id="i-share-2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></symbol>
-<symbol id="i-sheet" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><line x1="3" x2="21" y1="9" y2="9" /><line x1="3" x2="21" y1="15" y2="15" /><line x1="9" x2="9" y1="9" y2="21" /><line x1="15" x2="15" y1="9" y2="21" /></symbol>
-<symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></symbol>
-<symbol id="i-table" viewBox="0 0 24 24"><path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /></symbol>
-<symbol id="i-terminal" viewBox="0 0 24 24"><path d="M12 19h8" /><path d="m4 17 6-6-6-6" /></symbol>
-<symbol id="i-text" viewBox="0 0 24 24"><path d="M21 5H3" /><path d="M15 12H3" /><path d="M17 19H3" /></symbol>
-<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></symbol>
-<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-panels-top-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-table-2" viewBox="0 0 24 24"><path d="M3 9h18" /><path d="M9 3v18" /><rect x="3" y="3" width="18" height="18" rx="2" /></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="11" x2="11" y1="8" y2="14" /><line x1="8" x2="14" y1="11" y2="11" /></symbol>
+<symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><line x1="21" x2="16.65" y1="21" y2="16.65" /><line x1="8" x2="14" y1="11" y2="11" /></symbol>
 <!-- icons:end -->
 </svg>
-
-<!-- ============================== 吸顶导航 ============================== -->
-<header class="nav" id="nav">
-  <div class="nav__inner container">
-    <a class="brand" href="#top" aria-label="Artkeep 首页">
-      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z" fill="#E0A14E"/>
-        <path d="M2.5 16 16 22.5 29.5 16" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".72"/>
-        <path d="M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".36"/>
-      </svg>
-      <span class="brand__name">Artkeep</span>
-    </a>
-
-    <button class="nav__toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="打开菜单">
-      <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
-      <svg class="ic" aria-hidden="true"><use href="#i-x"/></svg>
+<a href="#main" class="skip">跳到正文</a>
+<header id="nav" class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="#top" aria-label="Artkeep 首页"><svg aria-hidden="true"><use href="#logo"/></svg>Artkeep</a>
+    <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="打开菜单">
+      <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
     </button>
-
-    <nav class="nav__menu" id="nav-menu" aria-label="主导航">
-      <ul class="nav__list">
-        <li class="nav__item nav__item--has-menu">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="menu-product">产品<svg class="ic ic--chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-          <div class="nav__panel" id="menu-product">
-            <a class="nav__card" href="#library"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><span><strong>工件库</strong><small>后台长什么样：一个库，两个页面</small></span></a>
-            <a class="nav__card" href="#publish"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg></span><span><strong>发布</strong><small>一条命令、MCP，或拖拽</small></span></a>
-            <a class="nav__card" href="#formats"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span><span><strong>在线查阅</strong><small>文档和数据文件，浏览器里直接看</small></span></a>
-            <a class="nav__card" href="#versions"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span><span><strong>版本与分享</strong><small>追加版本、对比、对外链接</small></span></a>
-            <a class="nav__card" href="#agent"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg></span><span><strong>Agent 读回</strong><small>找到、取出、读到评论</small></span></a>
-          </div>
-        </li>
-        <li class="nav__item nav__item--has-menu">
-          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="menu-docs">接入<svg class="ic ic--chev" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
-          <div class="nav__panel" id="menu-docs">
-            <a class="nav__card" href="#start"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg></span><span><strong>快速开始</strong><small>五步跑通第一条链路</small></span></a>
-            <a class="nav__card" href="#cli"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg></span><span><strong>命令行</strong><small>安装、登录、发布</small></span></a>
-            <a class="nav__card" href="#mcp"><span class="nav__card-ic"><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg></span><span><strong>MCP 与 skill</strong><small>把 Artkeep 接到 agent 上</small></span></a>
-          </div>
-        </li>
-        <li class="nav__item"><a class="nav__link" href="#deploy">部署</a></li>
-        <li class="nav__item"><a class="nav__link" href="#security">安全</a></li>
-        <li class="nav__item"><a class="nav__link" href="https://github.com/xohmai/artkeep" target="_blank" rel="noopener">GitHub<svg class="ic ic--xs" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
-      </ul>
-      <a class="btn btn--primary btn--sm nav__cta" href="#start">快速开始</a>
+    <nav id="nav-menu" aria-label="主导航">
+      <a href="#product">产品功能</a>
+      <a href="#formats">格式预览</a>
+      <a href="#start">快速开始</a>
+      <a href="#faq">常见问题</a>
     </nav>
+    <div class="nav-tools">
+      <a class="github" href="https://github.com/xohmai/artkeep" target="_blank" rel="noopener" aria-label="GitHub 项目">
+        <svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+      </a>
+      <button type="button" id="theme-toggle" aria-label="切换至浅色模式" title="切换至浅色模式">
+        <svg class="icon" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
 <main id="main">
-
-<!-- ============================== Hero ============================== -->
-<section class="hero" id="hero">
-  <div class="hero__bg" data-parallax="0.38" aria-hidden="true">
-    <img src="assets/hero-stone.webp" alt="" width="1672" height="941" fetchpriority="high" decoding="async">
-  </div>
-
-  <div class="hero__inner container">
-    <div class="hero__copy">
-      <p class="eyebrow" data-enter style="--d:0">开源 · Apache-2.0 · 自部署</p>
-      <h1 class="hero__title">
-        <span class="hero__line" style="--d:60"><span>agent 的产出，</span></span>
-        <span class="hero__line" style="--d:140"><span><em>一条命令</em>存成工件。</span></span>
-      </h1>
-      <p class="hero__lead" data-enter style="--d:300">给人和 agent 共用的自部署工件库。报告、表格、网页、数据集，用命令行或 MCP 发布成带版本的工件，拿到一个固定链接；同事在浏览器里直接看、留言、转发，别的 agent 按需读回来接着做。</p>
-      <div class="hero__actions" data-enter style="--d:380">
-        <a class="btn btn--primary" href="#start">快速开始<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        <a class="btn btn--ghost" href="https://github.com/xohmai/artkeep" target="_blank" rel="noopener">GitHub<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+  <section class="hero wrap" id="hero" aria-labelledby="headline">
+    <div class="hero-copy">
+      <p class="eyebrow">开源<span>·</span>自部署<span>·</span><span class="license">Apache-2.0</span></p>
+      <h1 id="headline">你和 <span lang="en">Agent</span> 的<br><em>共享工件库。</em></h1>
+      <p class="hero-description">一条命令，把报告、表格和网页发布为工件。<br>团队在线评论，Agent 更新版本，链接不变。</p>
+      <div class="actions">
+        <a class="btn primary" href="#start">快速开始<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn secondary" href="#story" id="demo"><svg class="icon" aria-hidden="true"><use href="#i-circle-play"/></svg>查看演示</a>
       </div>
-      <div class="cmd" data-enter style="--d:460">
-        <span class="cmd__prompt" aria-hidden="true">$</span>
-        <code class="cmd__text">artkeep publish report/ --title "2026 年 11 月经营月报"</code>
-        <button class="code__copy" type="button" data-copy aria-label="复制命令">
-          <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-          <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-          <span class="code__toast" role="status" aria-live="polite"></span>
-        </button>
-      </div>
-      <p class="hero__note" data-enter style="--d:520"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg>装好命令行，在文件所在的目录里运行。</p>
     </div>
-
-    <div class="hero__stage" aria-label="发布后的工件详情页">
-      <div class="hero__layer hero__layer--term" data-parallax="0.05">
-        <div class="term">
-          <div class="term__bar"><span></span><span></span><span></span><em>~/work/monthly-report</em></div>
-          <div class="term__body">
-            <p class="term__line"><span class="term__prompt">$</span><span id="hero-typed">artkeep publish report/ --title "2026 年 11 月经营月报"</span><i class="term__caret" aria-hidden="true"></i></p>
-            <p class="term__line term__line--out" data-term-out>已经发布「2026 年 11 月经营月报」</p>
-            <p class="term__line term__line--out" data-term-out><span class="term__key">链接</span><span class="term__url">https://artkeep.example.com/a/gvrk2k</span></p>
-            <p class="term__line term__line--out" data-term-out><span class="term__key">内容</span>v1，2 个文件，241 KB</p>
-          </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="stack">
+        <div class="plate bronze">
+          <img src="assets/stack-bronze.webp" alt="" width="1000" height="480" fetchpriority="high">
+          <div class="cast"></div>
+          <div class="rim"></div>
         </div>
-      </div>
-
-      <div class="hero__layer hero__layer--doc" data-parallax="-0.07">
-        <figure class="shot hero__shot">
-          <img src="assets/app-hero-report.webp" alt="月报在 Artkeep 里的预览：PDF 首页" width="940" height="712" fetchpriority="high" decoding="async">
-        </figure>
-      </div>
-
-      <div class="hero__layer hero__layer--chip" data-parallax="-0.16">
-        <div class="chip chip--note">
-          <span class="chip__ava" aria-hidden="true">李</span>
-          <p><b>李思远</b> 针对 v1：第 2 页区域表里西南的环比是 18.6%，第 1 页正文写的是 16.8%</p>
+        <div class="plate paper">
+          <img src="assets/stack-paper.webp" alt="" width="1000" height="480" fetchpriority="high">
+          <svg class="chart" viewBox="0 0 1000 480">
+            <defs>
+              <linearGradient id="copper-ink" x2="1" y2=".25">
+                <stop stop-color="#7d4f10"/><stop offset=".52" stop-color="#b06c20"/><stop offset="1" stop-color="#7d4f10"/>
+              </linearGradient>
+            </defs>
+            <!-- The slate inlay is centered at x=502 in the shared 1000-unit artwork. -->
+            <g transform="translate(502 328)">
+              <g fill="none" stroke="#5d3a0b" stroke-linecap="round">
+                <path id="report-lines" stroke-width="1.6" opacity=".55" d="M-354 -127l171 71M-331 -137l184 76M-308 -147l170 70M-285 -157l119 49"/>
+                <use href="#report-lines" transform="scale(-1 1)"/>
+                <path d="M-106 0h212" stroke-width="2" opacity=".82"/>
+              </g>
+              <g fill="url(#copper-ink)">
+                <rect x="-85" y="-18" width="22" height="18"/>
+                <rect x="-48" y="-32" width="22" height="32"/>
+                <rect x="-11" y="-46" width="22" height="46"/>
+                <rect x="26" y="-60" width="22" height="60"/>
+                <rect x="63" y="-74" width="22" height="74"/>
+              </g>
+            </g>
+          </svg>
+          <div class="cast"></div>
+        </div>
+        <div class="plate slate">
+          <img src="assets/stack-slate.webp" alt="" width="1000" height="480" fetchpriority="high">
+          <div class="rim"></div>
+          <div class="inlay"></div>
         </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================== 跑马灯：格式 ============================== -->
-<section class="ticker" aria-label="在线查阅支持的格式">
-  <div class="ticker__label container"><span class="ticker__dot" aria-hidden="true"></span>这些格式，发上来就能在浏览器里看</div>
-  <div class="marquee">
-    <ul class="marquee__track">
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><b>DOCX</b><span>Word</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><b>XLSX</b><span>Excel</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><b>PDF</b><span>文档</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><b>MD</b><span>Markdown</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><b>HTML</b><span>网页</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><b>CSV</b><span>表格</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><b>JSON</b><span>数据</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><b>PNG</b><span>图片</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg><b>PY</b><span>代码</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg><b>MP4</b><span>音视频</span></li>
-    </ul>
-    <ul class="marquee__track" aria-hidden="true">
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><b>DOCX</b><span>Word</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-table"/></svg><b>XLSX</b><span>Excel</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><b>PDF</b><span>文档</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg><b>MD</b><span>Markdown</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><b>HTML</b><span>网页</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-sheet"/></svg><b>CSV</b><span>表格</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-braces"/></svg><b>JSON</b><span>数据</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><b>PNG</b><span>图片</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-file-code"/></svg><b>PY</b><span>代码</span></li>
-      <li><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg><b>MP4</b><span>音视频</span></li>
-    </ul>
-  </div>
-  <p class="ticker__note container">演示文稿等暂不支持在线预览的格式，页面上会给出下载入口。</p>
-</section>
+  <section id="product" class="wrap" aria-label="产品功能">
+    <div class="features" id="why">
+      <article id="publish">
+        <svg class="feature-icon" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M5 22v5a3 3 0 0 0 3 3h20a3 3 0 0 0 3-3v-5"/><path class="accent" d="M18 4v18M10 12l8-8 8 8"/>
+        </svg>
+        <h2>灵活发布</h2>
+        <p>把文件拖进网页，<br>或用 CLI、MCP 发布。</p>
+      </article>
+      <article id="view">
+        <svg class="feature-icon" viewBox="0 0 36 36" aria-hidden="true">
+          <rect x="3.5" y="5" width="29" height="26" rx="3"/><path d="M4 12h28"/><path d="M8 8.5h.1m3.6 0h.1"/>
+          <path class="accent" d="M10.5 21.4q7.5-10.4 15 0-7.5 10.4-15 0Z"/><circle class="accent" cx="18" cy="21.4" r="1.4"/>
+        </svg>
+        <h2>在线预览</h2>
+        <p>用浏览器查看文档、<br>表格、网页和代码。</p>
+      </article>
+      <article id="versions">
+        <svg class="feature-icon" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M4 18.5l14 7 14-7M4 25l14 7 14-7"/><path class="accent" d="M18 4 32 11.5 18 19 4 11.5Z"/>
+        </svg>
+        <h2>版本管理</h2>
+        <p>随时对比历史版本，<br>原链接直达最新版。</p>
+      </article>
+      <article id="share">
+        <svg class="feature-icon" viewBox="0 0 36 36" aria-hidden="true">
+          <path d="M14 15 23 10m-9 11 9 5"/><circle cx="27" cy="8" r="4.5"/><circle cx="27" cy="28" r="4.5"/><circle class="accent" cx="9" cy="18" r="5"/>
+        </svg>
+        <h2>安全分享</h2>
+        <p>设置口令和有效期，<br>可禁用下载或撤回链接。</p>
+      </article>
+    </div>
+  </section>
 
-<!-- ============================== 工件库：真实的后台截图 ============================== -->
-<section class="section showcase" id="library">
-  <div class="container">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">工件库</p>
-      <h2 class="shead__title">一个库，两个页面。</h2>
-      <p class="shead__lead">下面是 Artkeep 后台的真实截图。工件库列出所有工件；点开一件，文件、版本、预览和评论都在同一屏里。</p>
+  <section class="tour section" id="story" aria-labelledby="tour-title">
+    <div class="wrap" id="library">
+      <p class="kicker">产品演示</p>
+      <h2 class="title" id="tour-title">一份月报，从发布到交付</h2>
+      <div class="tour-grid">
+        <div class="steps" aria-label="演示步骤">
+          <a class="sample" href="assets/app-library-top.webp" aria-current="step">
+            <strong>在工件库中找到月报</strong>
+            <span>把月报和源数据一起发布。按项目筛选，或搜索标签和标题，就能找到整份工件。</span>
+          </a>
+          <a class="sample" href="assets/app-detail.webp">
+            <strong>和同事一起审阅</strong>
+            <span>打开工件链接，对照 PDF 和数据表查看销售额。同事发现数字有出入，直接在这一版下留言。</span>
+          </a>
+          <a class="sample" href="assets/app-bento-versions.webp">
+            <strong>让 Agent 跟进修改</strong>
+            <span>Agent 通过 MCP 读取评论，核对数据后发布新版。原链接指向最新版，旧版仍可查阅和对比。</span>
+          </a>
+          <a class="sample" href="assets/app-bento-share.webp">
+            <strong>分享给团队外的人</strong>
+            <span>创建一条七天有效的分享链接，按需设置下载权限。收件人无需账号，用手机也能看。</span>
+          </a>
+        </div>
+        <a class="screen" href="assets/app-library-top.webp" aria-label="放大查看演示截图">
+          <img src="assets/app-library-top.webp" width="1920" height="1147" alt="在工件库中找到月报" loading="lazy">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="formats wrap" id="formats" aria-labelledby="formats-title">
+    <div>
+      <h2 id="formats-title">格式预览</h2>
+      <p>选择一种格式，查看真实预览效果。</p>
+    </div>
+    <div class="format-list">
+      <a class="sample" href="assets/app-g-pdf.webp"><svg class="icon" aria-hidden="true"><use href="#i-file-text"/></svg><strong>PDF</strong><span>按页码跳转、缩放或连续阅读。加密的 PDF 需要下载后打开。</span></a>
+      <a class="sample" href="assets/app-g-word.webp"><svg class="icon" aria-hidden="true"><use href="#i-file-type"/></svg><strong>Word</strong><span>标题、列表和表格保留文档原有的层次。</span></a>
+      <a class="sample" href="assets/app-g-excel.webp"><svg class="icon" aria-hidden="true"><use href="#i-file-spreadsheet"/></svg><strong>Excel</strong><span>切换工作表，查看文件中保存的计算结果。</span></a>
+      <a class="sample" href="assets/app-g-markdown.webp"><svg class="icon" aria-hidden="true"><use href="#i-file-down"/></svg><strong>Markdown</strong><span>在排版后的文档和 Markdown 原文之间切换。</span></a>
+      <a class="sample" href="assets/app-g-html.webp"><svg class="icon" aria-hidden="true"><use href="#i-panels-top-left"/></svg><strong>HTML</strong><span>网页在沙箱里渲染，无法读取应用的登录状态。</span></a>
+      <a class="sample" href="assets/app-g-csv.webp"><svg class="icon" aria-hidden="true"><use href="#i-table-2"/></svg><strong>CSV</strong><span>数据按行列显示，也能切换到原始文本。</span></a>
+      <a class="sample" href="assets/app-g-image.webp"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><strong>图片</strong><span>放大图片，拖动查看细节。</span></a>
+      <a class="sample" href="assets/app-g-code.webp"><svg class="icon" aria-hidden="true"><use href="#i-file-code-2"/></svg><strong>代码</strong><span>源文件带行号和语法高亮，子目录里的脚本也能直接阅读。</span></a>
+    </div>
+  </section>
+
+  <section class="guide wrap section split" id="start" aria-labelledby="guide-title">
+    <header id="selfhost">
+      <p class="kicker">快速开始</p>
+      <h2 class="title" id="guide-title">部署你的工件库</h2>
+      <p>用 Docker 启动服务后，就能在网页上发布文件。接入命令行或 Agent 需要 Node.js 24 或更高版本。</p>
+      <a class="text-link" href="https://github.com/xohmai/artkeep#readme" target="_blank" rel="noopener">阅读完整文档<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
     </header>
-
-    <div class="show" data-reveal>
-      <h3 class="show__title">工件库</h3>
-      <figure class="frame">
-        <div class="frame__bar"><span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span><em>artkeep.example.com</em></div>
-        <div class="frame__view">
-          <img src="assets/app-library-top.webp" srcset="assets/app-library-top-1x.webp 960w, assets/app-library-top.webp 1920w" sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1248px) calc(100vw - 48px), 1200px" alt="工件库页面：顶部是搜索框，下面一排筛选，再往下是一张张工件卡片" width="1440" height="860" loading="lazy" decoding="async">
-          <span class="pin" style="--x: 30.6%; --y: 23.8%" aria-hidden="true">1</span>
-          <span class="pin" style="--x: 10.4%; --y: 33.3%" aria-hidden="true">2</span>
-          <span class="pin" style="--x: 90.3%; --y: 23.8%" aria-hidden="true">3</span>
-        </div>
-      </figure>
-      <ol class="caps caps--3">
-        <li class="cap"><b>搜索和筛选</b><p>顶部按标题、标签或 ID 搜（快捷键 <code>Ctrl K</code>），下面按项目、创建者、格式、时间筛。</p></li>
-        <li class="cap"><b>一件工件一张卡片</b><p>缩略图、格式、最新版本号、描述和标签；底部是所属项目、文件数和大小、创建者，以及评论和分享的数量。</p></li>
-        <li class="cap"><b>排序和视图</b><p>按更新时间或标题排序，网格和列表两种看法。</p></li>
-      </ol>
-    </div>
-
-    <div class="show" data-reveal>
-      <h3 class="show__title">工件详情页</h3>
-      <figure class="frame">
-        <div class="frame__bar"><span class="frame__dots" aria-hidden="true"><i></i><i></i><i></i></span><em>artkeep.example.com/a/gvrk2k</em></div>
-        <div class="frame__view">
-          <img src="assets/app-detail.webp" srcset="assets/app-detail-1x.webp 1200w, assets/app-detail.webp 2400w" sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1248px) calc(100vw - 48px), 1200px" alt="工件详情页：左边是文件列表和版本历史，中间是月报的 PDF 预览，右边是评论" width="1440" height="900" loading="lazy" decoding="async">
-          <span class="pin" style="--x: 10.3%; --y: 25.6%" aria-hidden="true">1</span>
-          <span class="pin" style="--x: 48.1%; --y: 25.6%" aria-hidden="true">2</span>
-          <span class="pin" style="--x: 85.6%; --y: 25.6%" aria-hidden="true">3</span>
-          <span class="pin" style="--x: 38.9%; --y: 13%" aria-hidden="true">4</span>
-        </div>
-      </figure>
-      <ol class="caps">
-        <li class="cap"><b>文件和版本</b><p>上面是这一版的文件，主文件排在最前；下面是版本历史，每一版带着发布说明、来源（CLI、MCP 还是网页）和发布者。点「对比」看两版之间改了哪些文件。</p></li>
-        <li class="cap"><b>在线预览</b><p>PDF 翻页缩放，Excel 切换工作表，Markdown 和 CSV 能在渲染结果和原文之间切换。右上角复制链接、下载。</p></li>
-        <li class="cap"><b>评论</b><p>留言针对的是某一个版本。同事在这里提意见，agent 读到后修改，再追加一个版本。</p></li>
-        <li class="cap"><b>固定的链接和 ID</b><p>顶部的 ID 就是命令行里用的 <code class="nw">gvrk2k</code>。链接始终指向最新版本；分享和下载也在这一行。</p></li>
-      </ol>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 定位 ============================== -->
-<section class="section why" id="why">
-  <div class="container">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">定位</p>
-      <h2 class="shead__title">文档和数据文件，在线看才是核心。</h2>
-      <p class="shead__lead">agent 生成的文档和数据文件散在各个会话的临时目录里：要给人看就得重新发一遍，换个 agent 接手又得从头再做。Artkeep 只做一件事：给这些文件一处可查阅、可交接的库。</p>
-    </header>
-
-    <div class="why__grid">
-      <article class="card" data-reveal style="--i:0">
-        <span class="card__ic"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span>
-        <h3>工件库，不是网盘</h3>
-        <p>没有同步，没有文件夹树。工件有标题、描述、标签，属于一个项目；每次发布是一个不可变版本，编号递增。</p>
-      </article>
-      <article class="card" data-reveal style="--i:1">
-        <span class="card__ic"><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg></span>
-        <h3>文档优先</h3>
-        <p>docx、xlsx、pdf、md、html 和数据集，浏览器里直接看，不用下载到本地再打开。</p>
-      </article>
-      <article class="card" data-reveal style="--i:2">
-        <span class="card__ic"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg></span>
-        <h3>人和 agent，同一个库</h3>
-        <p>同一套核心操作、同一套权限。agent 用 CLI 或 MCP 写入和读回，人在后台查阅、评论、分享。</p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 功能宫格 ============================== -->
-<section class="section bento" id="product">
-  <div class="container">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">功能</p>
-      <h2 class="shead__title">发布、查阅、版本、分享、读回，一条链路。</h2>
-      <p class="shead__lead">命令行、MCP 和网页是同一套操作、同一套权限。下面的截图都来自同一个实例。</p>
-    </header>
-
-    <div class="bento__grid">
-      <!-- 发布 -->
-      <article class="bento__card bento__card--7" id="publish" data-reveal style="--i:0">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg></span>
-          <h3>一条命令，或一次拖拽</h3>
-          <p>三个入口，结果一样：发上去的是一件带版本的工件。目录里的文件按相对路径保留；不带工件 ID 是新建，带上就是给它追加一个版本。</p>
-          <ul class="chips chips--mono">
-            <li><code>artkeep publish</code></li>
-            <li><code class="nw">publish_artifact</code></li>
-            <li>网页拖拽</li>
-          </ul>
-        </div>
-        <figure class="bento__fig">
-          <div class="shot"><img src="assets/app-bento-publish.webp" alt="网页上的发布页：拖进文件后，填标题" width="1100" height="571" loading="lazy" decoding="async"></div>
-        </figure>
-      </article>
-
-      <!-- 在线查阅 -->
-      <article class="bento__card bento__card--5" id="view" data-reveal style="--i:1">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></span>
-          <h3>文档和数据文件，浏览器里直接看</h3>
-          <p>PDF、Word、Excel、Markdown、网页、图片、CSV、代码、音视频都能在线预览；任何格式都能下载原件。</p>
-        </div>
-        <figure class="bento__fig">
-          <div class="shot"><img src="assets/app-bento-view.webp" alt="Word 文档的在线预览" width="1000" height="874" loading="lazy" decoding="async"></div>
-        </figure>
-      </article>
-
-      <!-- 版本 -->
-      <article class="bento__card" id="versions" data-reveal style="--i:0">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg></span>
-          <h3>每次发布是一个版本</h3>
-          <p>带工件 ID 再发一次就是新版本，旧版本原样保留，链接不变。「对比版本」按文件列出修改、新增和删除。</p>
-        </div>
-        <figure class="bento__fig">
-          <div class="shot"><img src="assets/app-bento-versions.webp" alt="「对比版本」对话框：v1 到 v2 修改了 2 个文件" width="1100" height="724" loading="lazy" decoding="async"></div>
-        </figure>
-      </article>
-
-      <!-- 分享 -->
-      <article class="bento__card" id="share" data-reveal style="--i:1">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-share-2"/></svg></span>
-          <h3>一条链接，不用登录就能看</h3>
-          <p>有效期、口令、能不能下载都由你定，随时撤回。不要口令、关掉下载，就是一条只能在线看的链接。</p>
-        </div>
-        <figure class="bento__fig">
-          <div class="shot"><img src="assets/app-bento-share.webp" alt="分享对话框：已有的链接，以及有效期、口令、下载三个选项" width="1000" height="793" loading="lazy" decoding="async"></div>
-        </figure>
-      </article>
-
-      <!-- 手机 -->
-      <article class="bento__card bento__card--phone" data-reveal style="--i:2">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-smartphone"/></svg></span>
-          <h3>手机上也能打开</h3>
-          <p>分享页是按手机做的：对方不用装东西，也不用坐到电脑前。</p>
-        </div>
-        <figure class="bento__fig bento__fig--center">
-          <div class="phone"><img src="assets/app-phone-share.webp" alt="手机上打开的分享页：经营看板" width="440" height="952" loading="lazy" decoding="async"></div>
-        </figure>
-      </article>
-
-      <!-- Agent 读回 -->
-      <article class="bento__card bento__card--7" id="agent" data-reveal style="--i:0">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-bot"/></svg></span>
-          <h3>别的 agent 能读回来</h3>
-          <p>本地 MCP 服务把同一套操作开放给 agent：按标签找到工件，按路径取出文件，读到评论再接着做。文件由 MCP 服务直接从磁盘读取，不经过模型。</p>
-        </div>
-        <div class="bento__code">
-          <pre class="log"><code><span class="is-in">list_artifacts</span> { "tag": "经营分析" }
-  <span class="is-dim">"total": 2,</span>
-  <span class="is-dim">"title": "2026 年 11 月经营月报",</span>
-  <span class="is-dim">"latestVersion": 2,</span>
-  <span class="is-dim">…</span>
-<span class="is-in">read_artifact</span> { "id": "gvrk2k", "path": "区域销售.csv" }
-  区域,订单数,销售额（万元）,占比,环比,退款率
-  华东,712,434.2,35.9%,+7.4%,2.1%
-  华南,538,325.7,26.9%,+5.1%,2.8%
-  <span class="is-dim">…</span></code></pre>
-        </div>
-      </article>
-
-      <!-- 自部署 -->
-      <article class="bento__card bento__card--5" id="selfhost" data-reveal style="--i:1">
-        <div class="bento__text">
-          <span class="bento__ic"><svg class="ic" aria-hidden="true"><use href="#i-container"/></svg></span>
-          <h3>一个容器，一个数据卷</h3>
-          <p>Docker 起服务，数据都在 <code class="nw">/data</code> 里。第一个注册的账号是管理员，之后在后台添加成员。</p>
-          <ul class="plain">
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>不依赖外部数据库或对象存储</span></li>
-            <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>备份和迁移带上这一个目录就行</span></li>
-          </ul>
-        </div>
-        <div class="bento__code">
-          <div class="code">
-            <pre><code>git clone https://github.com/xohmai/<wbr>artkeep.git
+    <div class="guide-steps">
+      <details open id="deploy">
+        <summary>启动服务</summary>
+        <div class="answer">
+          <p>安装 Git 和 Docker，在终端中运行以下命令。</p>
+          <div class="code"><pre><code>git clone https://github.com/<wbr>xohmai/artkeep.git
 cd artkeep
-docker compose up <span class="tok">-d</span></code></pre>
-            <button class="code__copy" type="button" data-copy aria-label="复制命令">
-              <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-              <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-              <span class="code__toast" role="status" aria-live="polite"></span>
-            </button>
-          </div>
-          <a class="bento__link" href="#deploy">部署说明<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 横向滚动：格式画廊 ============================== -->
-<section class="gallery" id="formats" aria-labelledby="formats-title">
-  <div class="gallery__sticky">
-    <header class="gallery__head container">
-      <div>
-        <p class="eyebrow">在线查阅</p>
-        <h2 class="shead__title" id="formats-title">发上来的是什么，点开就是什么。</h2>
-        <p class="shead__lead">不用先下载。下面每一张都是真实预览区的截图。</p>
-      </div>
-      <div class="gallery__progress" aria-hidden="true"><span class="gallery__count"><b>01</b> / 08</span><span class="gallery__bar"><i></i></span></div>
-    </header>
-
-    <div class="gallery__viewport">
-      <div class="gallery__track">
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">PDF</span><h3>PDF</h3><span class="gcard__file">11 月经营月报.pdf</span></header>
-          <div class="gcard__view"><img src="assets/app-g-pdf.webp" alt="月报 PDF 的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">连续滚动，按页码跳转，可以缩放。带密码的 PDF 不做在线预览。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">DOCX</span><h3>Word</h3><span class="gcard__file">用户访谈纪要（第 9 期）.docx</span></header>
-          <div class="gcard__view"><img src="assets/app-g-word.webp" alt="Word 文档的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">标题、表格、列表按原文档的层级渲染。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">XLSX</span><h3>Excel</h3><span class="gcard__file">11 月经营数据.xlsx</span></header>
-          <div class="gcard__view"><img src="assets/app-g-excel.webp" alt="Excel 工作簿的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">底部切换工作表，显示文件里保存的计算结果。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">MD</span><h3>Markdown</h3><span class="gcard__file">客户流失分析-2026Q3.md</span></header>
-          <div class="gcard__view"><img src="assets/app-g-markdown.webp" alt="Markdown 文档的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">渲染结果和原文之间一键切换。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">HTML</span><h3>网页</h3><span class="gcard__file">经营看板.html</span></header>
-          <div class="gcard__view"><img src="assets/app-g-html.webp" alt="生成的网页在预览区里的样子" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">在沙箱框架里渲染，读不到应用的登录态，也不运行脚本。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">CSV</span><h3>CSV</h3><span class="gcard__file">区域销售.csv</span></header>
-          <div class="gcard__view"><img src="assets/app-g-csv.webp" alt="CSV 文件显示为表格" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">显示为表格，也可以切到原文。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">PNG</span><h3>图片</h3><span class="gcard__file">经营趋势-近6个月.png</span></header>
-          <div class="gcard__view"><img src="assets/app-g-image.webp" alt="图片的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">放大后可以拖动查看细节。</p>
-        </article>
-
-        <article class="gcard">
-          <header class="gcard__head"><span class="gcard__ext">PY</span><h3>代码</h3><span class="gcard__file">scripts/weekly_report.py</span></header>
-          <div class="gcard__view"><img src="assets/app-g-code.webp" alt="Python 脚本的在线预览" width="1100" height="961" loading="lazy" decoding="async"></div>
-          <p class="gcard__note">带行号和高亮；子目录里的文件也能直接看。</p>
-        </article>
-
-        <span class="gallery__spacer" aria-hidden="true"></span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 滚动叙事 ============================== -->
-<section class="section story" id="story">
-  <div class="container">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">怎么用</p>
-      <h2 class="shead__title">从一条命令，到一次交接。</h2>
-      <p class="shead__lead">拿一件真实的工件走一遍：月报发出去、收到意见、改完再发，最后交给下一个 agent 接着做。右边的评论和命令输出都是实例上的原样记录。</p>
-    </header>
-
-    <div class="story__grid">
-      <div class="story__steps">
-        <article class="story__step is-active" data-step="0">
-          <p class="story__num">01</p>
-          <h3>发给库外的人</h3>
-          <p class="story__text">在详情页点「分享」，或者用命令行 <code>artkeep share gvrk2k --days 7 --passphrase 8848</code>，建一条不用登录就能打开的链接。有效期、口令、能不能下载都由你定，随时撤回。</p>
-          <div class="story__slot"></div>
-        </article>
-        <article class="story__step" data-step="1">
-          <p class="story__num">02</p>
-          <h3>评论，然后迭代</h3>
-          <p class="story__text">王小明用命令行发了 v1。李思远看完在 v1 下留言：正文和表格里的环比对不上。王小明的 agent 读到评论，核对后追加 v2，链接不变。</p>
-          <div class="story__slot"></div>
-        </article>
-        <article class="story__step" data-step="2">
-          <p class="story__num">03</p>
-          <h3>交接给下一个 agent</h3>
-          <p class="story__text">另一个 agent 用 <code class="nw">list_artifacts</code> 找到上次的工件，<code class="nw">read_artifact</code> 读一遍版本和评论，改完带上 <code class="nw">baseline</code> 追加新版本。这期间别人也追加过的话，服务端会拒绝，不会互相覆盖。</p>
-          <div class="story__slot"></div>
-        </article>
-      </div>
-
-      <div class="story__stage">
-        <div class="stage">
-          <div class="stage__bar"><span></span><span></span><span></span><em>Artkeep · 经营分析</em></div>
-          <div class="stage__body">
-            <!-- 面板 0：分享 -->
-            <div class="spanel is-active" data-panel="0">
-              <div class="spanel__cols">
-                <div class="phones">
-                  <div class="phone"><img src="assets/app-phone-pass.webp" alt="" width="440" height="952" loading="lazy" decoding="async"></div>
-                  <div class="phone"><img src="assets/app-phone-share.webp" alt="" width="440" height="952" loading="lazy" decoding="async"></div>
-                </div>
-                <pre class="log log--wrap"><code><span class="is-cmd">artkeep share gvrk2k <span class="tok">--days</span> 7 <span class="tok">--passphrase</span> 8848</span>
-<span class="is-ok">「2026 年 11 月经营月报」的分享链接建好了</span>
-  链接    http://localhost:8787/s/jydys5y6fx4h7dg6
-  有效期  2026-12-21 12:23 失效
-  口令    要口令（只显示这一次，请记好）
-  下载    允许下载原件</code></pre>
-              </div>
-              <p class="spanel__note"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>左边是拿到链接的人在手机上看到的：先输口令，再在线看</p>
+docker compose up <b>-d</b></code></pre></div>
+          <p>数据库、上传的文件和签名密钥保存在 <code>artkeep-data</code> 卷中，挂载到容器的 <code>/data</code> 目录。</p>
+          <details class="reference">
+            <summary>其他启动方式与环境变量</summary>
+            <p>也可以在克隆的仓库目录里直接构建镜像。</p>
+            <div class="code"><pre><code>docker build <b>-t</b> artkeep .
+docker run <b>-d --name</b> artkeep \
+  <b>-p</b> 8787:8787 <b>-v</b> artkeep-data:/data artkeep</code></pre></div>
+            <p>如果使用反向代理，请配置 <code>ARTKEEP_ORIGIN</code> 和 <code>ARTKEEP_TRUST_PROXY=1</code>，并确保代理允许的请求体大小不低于单个版本的上限。</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="环境变量">
+              <table>
+                <thead><tr><th>变量</th><th>默认值</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ARTKEEP_ORIGIN</code></td><td>不设</td><td>对外访问的地址，如 <code>https://artkeep.example.com</code>。反向代理必须设置此项，并确保请求的 Host 和 Origin 匹配。CLI 也用这个地址打开授权页</td></tr>
+                  <tr><td><code>ARTKEEP_TRUST_PROXY</code></td><td>关</td><td>设为 <code>1</code> 时，客户端地址和协议改从 <code>X-Forwarded-For</code>、<wbr><code>X-Forwarded-Proto</code> 里取</td></tr>
+                  <tr><td><code>ARTKEEP_DATA_DIR</code></td><td>镜像里是 <code>/data</code></td><td>数据目录。数据库、上传的文件和签名密钥都在这里</td></tr>
+                  <tr><td><code>ARTKEEP_SECRET</code></td><td>自动生成</td><td>签名用的密钥，64 位十六进制。不设的话在数据目录里生成一个 <code>secret</code> 文件</td></tr>
+                  <tr><td><code>PORT</code></td><td><code>8787</code></td><td>监听的端口</td></tr>
+                  <tr><td><code>HOST</code></td><td>镜像里是 <code>0.0.0.0</code></td><td>监听的地址</td></tr>
+                  <tr><td><code>ARTKEEP_QUOTA_BYTES</code></td><td>磁盘容量</td><td>存储配额。只用来在设置页显示用量，不会拦截上传</td></tr>
+                  <tr><td><code>ARTKEEP_WEB_DIR</code></td><td>自动</td><td>打包好的网页所在的目录。不设时找到 <code>apps/web/dist</code> 就一并提供</td></tr>
+                </tbody>
+              </table>
             </div>
-
-            <!-- 面板 1：评论 -->
-            <div class="spanel" data-panel="1" inert>
-              <div class="chat">
-                <p class="chat__event"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>王小明发布 <b>v1</b> · 初稿，请经营组过一遍 · 12 月 11 日</p>
-                <div class="msg">
-                  <span class="msg__ava" aria-hidden="true">李</span>
-                  <div>
-                    <p class="msg__meta"><b>李思远</b><span class="badge badge--v">v1</span>12 月 11 日</p>
-                    <p class="msg__text">第 2 页区域表里西南的环比是 18.6%，第 1 页正文写的是 16.8%，需要统一一下。另外合计行的占比建议写成 100.0%。</p>
-                  </div>
-                </div>
-                <div class="msg msg--agent">
-                  <span class="msg__ava" aria-hidden="true"><svg class="ic"><use href="#i-bot"/></svg></span>
-                  <div>
-                    <p class="msg__meta"><b>王小明的 agent</b><span class="badge badge--v">v1</span>12 月 11 日</p>
-                    <p class="msg__text">核对结果：西南区 11 月销售额 131.1 万元，10 月 110.5 万元，环比 18.6%。正文里的 16.8% 是笔误，我在 v2 里改成 18.6%。</p>
-                  </div>
-                </div>
-                <p class="chat__event"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>追加版本 <b>v2</b> · 修正第 1 页正文的西南环比，合计行占比改为 100.0% · MCP · 12 月 13 日</p>
-                <div class="msg">
-                  <span class="msg__ava" aria-hidden="true">李</span>
-                  <div>
-                    <p class="msg__meta"><b>李思远</b><span class="badge badge--v">v2</span>12 月 13 日</p>
-                    <p class="msg__text">没问题了，可以发给管理层。</p>
-                  </div>
-                </div>
-              </div>
+          </details>
+        </div>
+      </details>
+      <details id="setup">
+        <summary>创建管理员账号</summary>
+        <div class="answer">
+          <p>打开 <a href="http://localhost:8787" target="_blank" rel="noopener">http://localhost:8787</a>，注册第一个账号。这个账号自动成为管理员，随后公开注册会自动关闭。</p>
+          <p>在「管理后台」的「成员」中添加同事。现在就可以点击「上传」，拖入一个文件或整个文件夹，填写标题并发布。</p>
+          <a class="text-link" href="assets/app-bento-publish.webp" target="_blank" rel="noopener">查看发布界面<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+        </div>
+      </details>
+      <details id="cli">
+        <summary>用命令行发布工件</summary>
+        <div class="answer">
+          <p>安装 CLI 并登录。核对终端和浏览器里的登录码，确认一致后同意登录。</p>
+          <div class="code"><pre><code>npm install <b>-g</b> artkeep
+artkeep login <b>--server</b> http://localhost:8787</code></pre></div>
+          <p>在包含 <code>report/</code> 的目录中运行下方示例。按需替换路径和标题，发布后会得到工件 ID 和固定链接。</p>
+          <div class="code"><pre><code>artkeep publish report/ <b>--title</b> "11 月经营月报"</code></pre></div>
+          <details class="reference">
+            <summary>CLI 命令速查</summary>
+            <p>以下命令均以 <code>artkeep</code> 开头，支持 <code>--json</code> 输出。凭证保存在 <code>~/.artkeep</code>。自动化脚本可以通过 <code>ARTKEEP_SERVER</code> 和 <code>ARTKEEP_TOKEN</code> 登录。</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="CLI 命令">
+              <table>
+                <thead><tr><th>命令</th><th>做什么</th></tr></thead>
+                <tbody>
+                  <tr><td><code>publish &lt;文件或目录&gt; --title "标题"</code></td><td>发布。目录里的文件按相对路径保留。<code>--tag</code>、<wbr><code>--description</code>、<wbr><code>--project</code>、<wbr><code>--main</code>、<wbr><code>--message</code> 可选</td></tr>
+                  <tr><td><code>publish &lt;id&gt; &lt;路径&gt; --message "说明"</code></td><td>给已有的工件追加一个版本</td></tr>
+                  <tr><td><code>list</code></td><td>列出工件。<code>--q</code>、<wbr><code>--tag</code>、<wbr><code>--project</code>、<wbr><code>--kind</code>、<wbr><code>--range</code>、<wbr><code>--sort</code>、<wbr><code>--limit</code>、<wbr><code>--offset</code> 筛选和翻页</td></tr>
+                  <tr><td><code>get &lt;id&gt;</code></td><td>查看工件的版本历史和文件清单。<code>--path &lt;文件&gt;</code> 取出那个文件，<code>-v &lt;版本号&gt;</code> 指定版本，<code>--out &lt;目录&gt;</code> 下载</td></tr>
+                  <tr><td><code>open &lt;id&gt;</code></td><td>在浏览器里打开</td></tr>
+                  <tr><td><code>share &lt;id&gt;</code></td><td>创建分享链接。<code>--days &lt;天数&gt;</code>、<wbr><code>--passphrase [口令]</code>、<wbr><code>--no-download</code> 可选</td></tr>
+                  <tr><td><code>unshare &lt;id&gt;</code></td><td>撤回分享。不指定就撤回所有还有效的，<code>--share &lt;链接&gt;</code> 只撤一条</td></tr>
+                  <tr><td><code>delete &lt;id&gt;</code></td><td>删除工件，所有版本、评论和分享链接一并删除，没法恢复。会先确认，脚本里用 <code>--yes</code></td></tr>
+                  <tr><td><code>whoami</code> / <code>logout</code></td><td>查看当前账号 / 退出登录</td></tr>
+                  <tr><td><code>mcp</code></td><td>启动本地 MCP 服务，见下一节</td></tr>
+                </tbody>
+              </table>
             </div>
-
-            <!-- 面板 2：下一个 agent 追加版本 -->
-            <div class="spanel" data-panel="2" inert>
-              <pre class="log"><code><span class="is-in">publish_artifact</span> { "path": "weekly-report", "artifactId": "v4xqq6",
-  "message": "补上类型标注，缺列的报错里带上行号", "baseline": 3 }
-  <span class="is-dim">"id": "v4xqq6",</span>
-  <span class="is-dim">"title": "周报生成脚本",</span>
-  <span class="is-dim">"version": 4,</span>
-  <span class="is-dim">"appended": true,</span>
-  <span class="is-dim">"fileCount": 3,</span>
-  <span class="is-dim">"url": "http://localhost:8787/a/v4xqq6",</span>
-  <span class="is-dim">"files": ["README.md", "requirements.txt", "scripts/weekly_report.py"]</span></code></pre>
-              <p class="spanel__note"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>baseline 是它最后一次读到的版本号；对不上服务端就拒绝</p>
-            </div>
-          </div>
-          <ol class="stage__dots" aria-hidden="true"><li class="is-active"></li><li></li><li></li></ol>
+            <p>在 Git 仓库中发布时，项目名默认取自仓库目录。发布会跳过 <code>.git</code>、<code>node_modules</code> 和 <code>.env</code> 等文件，保留 <code>.env.example</code>。</p>
+          </details>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 快速开始 ============================== -->
-<section class="section start" id="start">
-  <div class="container">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">快速开始</p>
-      <h2 class="shead__title">五步，跑通第一条链路。</h2>
-      <p class="shead__lead">从起一个自己的实例，到把 Artkeep 接到 agent 上。全程只需要 Docker 和 Node 24。</p>
-    </header>
-
-    <ol class="start__grid">
-      <li class="step" data-reveal style="--i:0">
-        <p class="step__num">01</p>
-        <h3>起一个自己的实例</h3>
-        <p>需要 Docker。在仓库目录里用 compose 起服务，然后打开 <code class="nw">http://localhost:8787</code>。</p>
-        <div class="code">
-          <pre><code>git clone https://github.com/xohmai/<wbr>artkeep.git
-cd artkeep
-docker compose up <span class="tok">-d</span></code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-      </li>
-
-      <li class="step" data-reveal style="--i:1">
-        <p class="step__num">02</p>
-        <h3>创建管理员账号</h3>
-        <p>在网页上注册。第一个账号是管理员，建好后公开注册自动关闭；之后的成员由管理员在「管理后台 → 成员」里添加。</p>
-        <figure class="shot">
-          <img src="assets/app-setup.webp" alt="实例第一次打开时的页面：创建管理员账号" width="1080" height="1050" loading="lazy" decoding="async">
-        </figure>
-      </li>
-
-      <li class="step" data-reveal style="--i:0">
-        <p class="step__num">03</p>
-        <h3>装命令行，登录</h3>
-        <p>终端里会出现一个登录码，同时在浏览器里打开授权页。核对后点「同意登录」。换一个服务端时，带上 <code class="nw">--server</code>。</p>
-        <div class="code">
-          <pre><code>npm install <span class="tok">-g</span> artkeep
-artkeep login <span class="tok">--server</span> http://localhost:8787</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-      </li>
-
-      <li class="step" data-reveal style="--i:1">
-        <p class="step__num">04</p>
-        <h3>发布第一件工件</h3>
-        <p>把文件拖进网页，或者在文件所在的目录里运行一条命令，拿到固定链接。</p>
-        <div class="code">
-          <pre><code>artkeep publish report/ <span class="tok">--title</span> "2026 年 11 月经营月报"</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-        <pre class="log"><code>已经发布「2026 年 11 月经营月报」
-  链接  http://localhost:8787/a/gvrk2k
-  内容  v1，2 个文件，241 KB</code></pre>
-      </li>
-
-      <li class="step step--wide" data-reveal style="--i:0">
-        <p class="step__num">05</p>
-        <h3>把 Artkeep 接到 agent 上</h3>
-        <p>两件事，做一件就够用，都做最顺：MCP 让 agent 能发布、读取、评论；skill 让它知道什么时候该发布、怎么发布。</p>
-        <div class="step__cols">
-          <div>
-            <p class="step__label">MCP：在客户端的 MCP 配置里加上</p>
-            <div class="code">
-              <pre><code>{
+      </details>
+      <details id="mcp">
+        <summary>通过 MCP 接入 Agent</summary>
+        <div class="answer" id="agent">
+          <p>命令行登录后，在客户端的 MCP 配置中加入以下内容。Artkeep 的本地服务使用同一份登录凭证。</p>
+          <div class="code"><pre><code>{
   "mcpServers": {
     "artkeep": {
       "command": "artkeep",
       "args": ["mcp"]
     }
   }
-}</code></pre>
-              <button class="code__copy" type="button" data-copy aria-label="复制配置">
-                <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-                <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-                <span class="code__toast" role="status" aria-live="polite"></span>
-              </button>
+}</code></pre></div>
+          <p>还可以安装配套的 Skill，让 Agent 知道何时发布、如何读取评论并追加版本。</p>
+          <div class="code"><pre><code>npx skills add xohmai/artkeep</code></pre></div>
+          <details class="reference">
+            <summary>MCP 工具与访问范围</summary>
+            <p>服务默认只能从启动目录读取本地文件，可用 <code>ARTKEEP_MCP_ROOT</code> 指定工作目录。读取文本时最多返回 256 KB。要取回二进制文件，请用 <code>artkeep get</code>。</p>
+            <div class="table-wrap" tabindex="0" role="region" aria-label="MCP 工具">
+              <table>
+                <thead><tr><th>工具</th><th>参数</th><th>做什么</th></tr></thead>
+                <tbody>
+                  <tr><td><code>publish_artifact</code></td><td><code>path</code>、<wbr><code>artifactId</code>、<wbr><code>title</code>、<wbr><code>description</code>、<wbr><code>tags</code>、<wbr><code>project</code>、<wbr><code>mainPath</code>、<wbr><code>message</code>、<wbr><code>baseline</code></td><td>发布文件或目录。带 <code>artifactId</code> 是追加版本，<code>baseline</code> 填最后一次读到的版本号，对不上服务端就拒绝</td></tr>
+                  <tr><td><code>list_artifacts</code></td><td><code>q</code>、<wbr><code>tag</code>、<wbr><code>project</code>、<wbr><code>limit</code>、<wbr><code>offset</code></td><td>按关键词、标签、项目列出工件</td></tr>
+                  <tr><td><code>read_artifact</code></td><td><code>id</code>、<wbr><code>path</code>、<wbr><code>version</code></td><td>读取工件信息、版本和评论。指定 <code>path</code> 时返回对应文件的文本</td></tr>
+                  <tr><td><code>open_artifact</code></td><td><code>id</code>、<wbr><code>version</code>、<wbr><code>path</code></td><td>在用户的浏览器里打开，返回链接</td></tr>
+                  <tr><td><code>share_artifact</code></td><td><code>id</code>、<wbr><code>expiresDays</code>、<wbr><code>passphrase</code>、<wbr><code>allowDownload</code>、<wbr><code>stop</code>、<wbr><code>shareId</code></td><td>创建分享链接，有效期 1 到 3650 天。<code>stop</code> 为 true 时撤回</td></tr>
+                  <tr><td><code>delete_artifact</code></td><td><code>id</code>、<wbr><code>confirm</code></td><td>删除，要带上 <code>confirm: true</code></td></tr>
+                  <tr><td><code>comment_list</code></td><td><code>id</code></td><td>查看评论，最早的在前</td></tr>
+                  <tr><td><code>comment_create</code></td><td><code>id</code>、<wbr><code>body</code>、<wbr><code>versionNumber</code></td><td>写评论。不写 <code>versionNumber</code> 就是最新的一版</td></tr>
+                </tbody>
+              </table>
             </div>
+          </details>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="faq section split wrap" id="faq" aria-labelledby="faq-title">
+    <header>
+      <p class="kicker">常见问题</p>
+      <h2 class="title" id="faq-title">使用与管理</h2>
+      <a class="text-link" href="https://github.com/xohmai/artkeep/issues" target="_blank" rel="noopener">在 GitHub 反馈问题<svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
+    </header>
+    <div>
+      <details id="security">
+        <summary>谁能看到我发布的工件？</summary>
+        <div class="answer">
+          <p>默认只有登录成员可以查看。对外分享需要单独创建链接，可以设置口令、有效期和下载权限。撤回链接后，外部访客就无法再通过它访问。</p>
+          <p>管理员可以为脚本和 Agent 分别授予发布、读取和评论权限，随时吊销 API 密钥。发布、删除和分享操作都有记录。</p>
+          <div class="admin-shots">
+            <a class="sample" href="assets/app-admin-members.webp"><strong>成员</strong><span>管理员可以添加成员，查看每个人发布的工件和密钥数量。</span></a>
+            <a class="sample" href="assets/app-admin-keys.webp"><strong>API 密钥</strong><span>密钥只在创建时显示一次，数据库中仅保存哈希。</span></a>
+            <a class="sample" href="assets/app-admin-audit.webp"><strong>操作记录</strong><span>按操作类型查看时间、成员和相关工件。</span></a>
+            <a class="sample" href="assets/app-admin-settings.webp"><strong>系统设置</strong><span>管理公开注册、上传上限和存储用量。</span></a>
           </div>
-          <div>
-            <p class="step__label">skill：装到 agent 能读到的地方</p>
-            <div class="code">
-              <pre><code>npx skills add xohmai/artkeep</code></pre>
-              <button class="code__copy" type="button" data-copy aria-label="复制命令">
-                <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-                <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-                <span class="code__toast" role="status" aria-live="polite"></span>
-              </button>
-            </div>
-          </div>
         </div>
-      </li>
-    </ol>
-    <p class="start__note"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>命令行和 MCP 服务在同一个 npm 包里，需要 Node 24 或更新的版本。不通过 Docker、从源码运行的方法见仓库的 README。</span></p>
-  </div>
-</section>
-
-<!-- ============================== 命令行 ============================== -->
-<section class="section" id="cli">
-  <div class="container docs">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">命令行</p>
-      <h2 class="shead__title">装一次，哪个目录都能发。</h2>
-      <p class="shead__lead">命令行和本地 MCP 服务在同一个包里。凭证存在 <code class="nw">~/.artkeep</code>；无人值守的机器上，用环境变量 <code class="nw">ARTKEEP_SERVER</code> 和 <code class="nw">ARTKEEP_TOKEN</code> 指定。</p>
-    </header>
-
-    <div class="duo" data-reveal>
-      <div class="duo__text">
-        <h3>登录：在浏览器里确认一次</h3>
-        <p>运行 <code>artkeep login</code>，终端里会出现一个登录码，并在浏览器里打开授权页。核对后点「同意登录」，命令行保存一枚 API 密钥，一年内有效。</p>
-        <pre class="log log--wrap"><code>$ artkeep login <span class="tok">--server</span> http://localhost:8787 <span class="tok">--name</span> "王小明的开发机"
-请在浏览器里打开：http://localhost:8787/device?code=EXU6-YB6P
-打开后核对并输入登录码：EXU6-YB6P
-（登录码 10 分钟内有效）
-已登录：王小明（wangxm）
-  服务端  http://localhost:8787
-  凭证    artkeep_ak_tprs3v…（管理后台的「API 密钥」里可以吊销）</code></pre>
-        <p>也可以直接用在「管理后台 → API 密钥」里创建的密钥登录，有效期跟着那枚密钥走：</p>
-        <div class="code">
-          <pre><code>artkeep login <span class="tok">--server</span> https://artkeep.example.com <span class="tok">--token</span> artkeep_ak_xxxx</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-      </div>
-      <figure class="duo__viz duo__viz--narrow">
-        <div class="shot">
-          <img src="assets/app-device.webp" alt="浏览器里的授权页：有一台设备请求登录，显示登录码，下方是拒绝和同意登录两个按钮" width="820" height="956" loading="lazy" decoding="async">
-        </div>
-        <figcaption>运行 <code>artkeep login</code> 后，浏览器里打开的授权页。登录码和终端里显示的一致才同意。</figcaption>
-      </figure>
+      </details>
+      <details>
+        <summary>多个 Agent 会覆盖彼此的修改吗？</summary>
+        <div class="answer"><p>每次发布都会新增版本。Agent 可以先用 <code>read_artifact</code> 读取最新版本和评论，再把版本号作为 <code>baseline</code> 提交。如果期间有人发布了新版，服务端会拒绝这次提交，Agent 可以重新读取后再更新。</p></div>
+      </details>
+      <details>
+        <summary>哪些文件可以在线查看？</summary>
+        <div class="answer"><p>支持 PDF、Word、Excel、Markdown、网页、CSV、图片、代码以及音视频。HTML 和 SVG 在沙箱中预览。其他格式可以下载原件，外部访客的下载权限由分享者决定。</p></div>
+      </details>
+      <details>
+        <summary>上传文件有大小限制吗？</summary>
+        <div class="answer"><p>默认单个文件最多 100 MB，每个版本最多包含 500 个文件，合计不超过 1024 MB。管理员可以在「系统设置」里调整这些上限。</p></div>
+      </details>
+      <details>
+        <summary>数据如何备份和迁移？</summary>
+        <div class="answer"><p>默认 Docker 部署只需一个容器和一个持久化数据卷。备份或迁移时，请保留完整的 <code>/data</code> 目录，包括数据库、上传文件和签名密钥。如果手动设置了 <code>ARTKEEP_SECRET</code>，也要妥善保存该配置。</p></div>
+      </details>
     </div>
-
-    <div class="twrap" data-reveal>
-      <table class="ttable">
-        <thead><tr><th>命令</th><th>做什么</th></tr></thead>
-        <tbody>
-          <tr><td><code>publish &lt;文件或目录&gt; --title "标题"</code></td><td>发布。目录里的文件按相对路径保留。<code class="nw">--tag</code>、<wbr><code class="nw">--description</code>、<wbr><code class="nw">--project</code>、<wbr><code class="nw">--main</code>、<wbr><code class="nw">--message</code> 可选</td></tr>
-          <tr><td><code>publish &lt;id&gt; &lt;路径&gt; --message "说明"</code></td><td>给已有的工件追加一个版本</td></tr>
-          <tr><td><code class="nw">list</code></td><td>列出工件。<code class="nw">--q</code>、<wbr><code class="nw">--tag</code>、<wbr><code class="nw">--project</code>、<wbr><code class="nw">--kind</code>、<wbr><code class="nw">--range</code>、<wbr><code class="nw">--sort</code>、<wbr><code class="nw">--limit</code>、<wbr><code class="nw">--offset</code> 筛选和翻页</td></tr>
-          <tr><td><code>get &lt;id&gt;</code></td><td>查看工件：版本历史和文件清单。<code>--path &lt;文件&gt;</code> 取出那个文件，<code>-v &lt;版本号&gt;</code> 指定版本，<code>--out &lt;目录&gt;</code> 下载</td></tr>
-          <tr><td><code>open &lt;id&gt;</code></td><td>在浏览器里打开</td></tr>
-          <tr><td><code>share &lt;id&gt;</code></td><td>创建分享链接。<code>--days &lt;天数&gt;</code>、<wbr><code>--passphrase [口令]</code>、<wbr><code class="nw">--no-download</code> 可选</td></tr>
-          <tr><td><code>unshare &lt;id&gt;</code></td><td>撤回分享。不指定就撤回所有还有效的，<code>--share &lt;链接&gt;</code> 只撤一条</td></tr>
-          <tr><td><code>delete &lt;id&gt;</code></td><td>删除工件，所有版本、评论和分享链接一并删除，没法恢复。会先确认，脚本里用 <code class="nw">--yes</code></td></tr>
-          <tr><td><code class="nw">whoami</code> / <code class="nw">logout</code></td><td>查看当前账号 / 退出登录</td></tr>
-          <tr><td><code class="nw">mcp</code></td><td>启动本地 MCP 服务，见下一节</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="start__note"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>表里省略了开头的 <code class="nw">artkeep</code>。每个命令都支持 <code class="nw">--json</code>，输出给脚本和 agent 读的 JSON。在 git 仓库里发布时，不写 <code class="nw">--project</code> 会自动把仓库所在的目录名当项目名；发布目录时会跳过 <code class="nw">.git</code>、<wbr><code class="nw">node_modules</code> 和 <code class="nw">.env</code> 这类带着密钥的文件（<code class="nw">.env.example</code> 是模板，照常发布）。</span></p>
-
-    <div class="duo duo--list" data-reveal>
-      <figure class="duo__viz">
-        <pre class="log log--table"><code>$ artkeep list <span class="tok">--limit</span> 6
-共 9 个工件，现在显示第 1 到 6 个（<span class="tok">--offset</span> 翻页）
-
-ID      标题                     版本  文件     大小  创建者  更新时间          分享
-gvrk2k  2026 年 11 月经营月报      v2     2   241 KB  王小明  2026-12-13 02:23     1
-v4xqq6  周报生成脚本               v4     3   4.0 KB  王小明  2026-12-12 20:25
-5fxz5s  近六个月销售额与退款率     v1     1  46.5 KB  王小明  2026-12-12 08:23
-8fq7td  用户访谈纪要（第 9 期）    v1     1  11.8 KB  周雨桐  2026-12-10 02:23
-p9zdwh  官网首页改版稿             v2     2   5.5 KB  李思远  2026-12-09 09:23
-74gpgp  经营看板                   v1     1  10.3 KB  李思远  2026-12-07 02:23     1</code></pre>
-        <figcaption><code>artkeep list --limit 6</code>：一屏 6 条，<code class="nw">--offset</code> 翻页。输出来自一个本地实例。</figcaption>
-      </figure>
-      <figure class="duo__viz">
-        <pre class="log log--wrap log--table"><code>$ artkeep get gvrk2k
-「2026 年 11 月经营月报」
-    描述    11 月经营数据：总体情况、区域表现、渠道结构和下月计划。附区域销售明细…
-    标签    #月报  #经营分析  #2026
-    项目    经营分析
-    创建者  王小明
-    链接    http://localhost:8787/a/gvrk2k
-    评论    5 条
-
-版本
-  版本  时间              发布者  来源  说明
-  v1    2026-12-11 02:23  王小明  CLI   初稿，请经营组过一遍
-  v2    2026-12-13 02:23  王小明  MCP   修正第 1 页正文的西南环比（16.8% → 18.6…
-
-v2 的文件
-  路径                           大小  类型
-  11 月经营月报.pdf（主文件）  241 KB  pdf
-  区域销售.csv                  267 B  csv</code></pre>
-        <figcaption><code>artkeep get gvrk2k</code>：描述、标签、版本历史和这一版的文件。</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 接入 agent：MCP 与 skill ============================== -->
-<section class="section" id="mcp">
-  <div class="container docs">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">接入 agent</p>
-      <h2 class="shead__title">MCP：八个工具，和命令行同一套操作。</h2>
-      <p class="shead__lead"><code>artkeep mcp</code> 是一个本地的 stdio MCP 服务，支持 MCP 的客户端都能接。文件由它直接从磁盘读取，内容不经过模型。</p>
-    </header>
-
-    <div class="duo" data-reveal>
-      <div class="duo__text">
-        <h3>在客户端的 MCP 配置里加上</h3>
-        <div class="code">
-          <pre><code>{
-  "mcpServers": {
-    "artkeep": {
-      "command": "artkeep",
-      "args": ["mcp"]
-    }
-  }
-}</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制配置">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-        <ul class="plain">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg><span>凭证沿用 <code>artkeep login</code> 保存的，或者环境变量 <code class="nw">ARTKEEP_SERVER</code>、<wbr><code class="nw">ARTKEEP_TOKEN</code>。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>只能读启动目录里的文件，默认是 MCP 服务启动时所在的目录，免得 agent 被网页或文档里的指示带着把别处的文件传上去。要换目录，设 <code class="nw">ARTKEEP_MCP_ROOT</code>；确认不需要这层限制时设 <code class="nw">ARTKEEP_MCP_ALLOW_ANY=1</code>。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-file-text"/></svg><span>读文本最多给 256 KB，超了会截断并标出 <code>truncated: true</code>。PDF、图片、Word 这类二进制文件读不成文本，要取回来用命令行 <code>artkeep get</code>。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-message-square"/></svg><span>agent 写的评论会标出来；发布新版本之前，先用 <code class="nw">read_artifact</code> 看看有没有新的评论。</span></li>
-        </ul>
-      </div>
-      <figure class="duo__viz">
-        <pre class="log"><code><span class="is-in">list_artifacts { "tag": "经营分析" }</span>
-<span class="is-dim">    "total": 2,</span>
-<span class="is-dim">        "id": "gvrk2k",</span>
-<span class="is-dim">        "title": "2026 年 11 月经营月报",</span>
-<span class="is-dim">        "latestVersion": 2,</span>
-<span class="is-dim">        "url": "http://localhost:8787/a/gvrk2k"</span>
-<span class="is-dim">  …</span>
-<span class="is-in">read_artifact { "id": "gvrk2k", "path": "区域销售.csv" }</span>
-<span class="is-dim">  {"path":"区域销售.csv","version":2,"kind":"csv","sizeBytes":267,"truncated":fal…</span>
-<span class="is-dim">  区域,订单数,销售额（万元）,占比,环比,退款率</span>
-<span class="is-dim">  华东,712,434.2,35.9%,+7.4%,2.1%</span>
-<span class="is-dim">  华南,538,325.7,26.9%,+5.1%,2.8%</span>
-<span class="is-dim">  西南,316,131.1,10.8%,+18.6%,2.4%</span>
-<span class="is-dim">  合计,2146,1210.6,100%,+7.4%,2.8%</span>
-<span class="is-in">comment_list { "id": "gvrk2k" }</span>
-<span class="is-dim">        "latestVersion": 2,</span>
-<span class="is-dim">            "versionNumber": 1,</span>
-<span class="is-dim">            "author": "李思远",</span>
-<span class="is-dim">            "body": "第 2 页区域表里西南的环比是 18.6%，第 1 页正文写的是 16.8%，…</span>
-<span class="is-in">comment_create { "id": "gvrk2k", "versionNumber": 2, "body": "本周周报里已经引用 …</span>
-<span class="is-dim">    "versionNumber": 2,</span>
-<span class="is-dim">    "byAgent": true,</span></code></pre>
-        <figcaption>真实的调用记录，来自同一个本地实例。JSON 里省略的行用 … 标出。</figcaption>
-      </figure>
-    </div>
-
-    <div class="twrap" data-reveal>
-      <table class="ttable ttable--tools">
-        <thead><tr><th>工具</th><th>参数</th><th>做什么</th></tr></thead>
-        <tbody>
-          <tr><td><code class="nw">publish_artifact</code></td><td><code class="nw">path</code>、<wbr><code class="nw">artifactId</code>、<wbr><code class="nw">title</code>、<wbr><code class="nw">description</code>、<wbr><code class="nw">tags</code>、<wbr><code class="nw">project</code>、<wbr><code class="nw">mainPath</code>、<wbr><code class="nw">message</code>、<wbr><code class="nw">baseline</code></td><td>发布文件或目录。带 <code class="nw">artifactId</code> 是追加版本，<code class="nw">baseline</code> 填最后一次读到的版本号，对不上服务端就拒绝</td></tr>
-          <tr><td><code class="nw">list_artifacts</code></td><td><code class="nw">q</code>、<wbr><code class="nw">tag</code>、<wbr><code class="nw">project</code>、<wbr><code class="nw">limit</code>、<wbr><code class="nw">offset</code></td><td>按关键词、标签、项目列出工件</td></tr>
-          <tr><td><code class="nw">read_artifact</code></td><td><code class="nw">id</code>、<wbr><code class="nw">path</code>、<wbr><code class="nw">version</code></td><td>读工件的信息、版本和评论；带 <code class="nw">path</code> 时返回那个文件的文本</td></tr>
-          <tr><td><code class="nw">open_artifact</code></td><td><code class="nw">id</code>、<wbr><code class="nw">version</code>、<wbr><code class="nw">path</code></td><td>在用户的浏览器里打开，返回链接</td></tr>
-          <tr><td><code class="nw">share_artifact</code></td><td><code class="nw">id</code>、<wbr><code class="nw">expiresDays</code>、<wbr><code class="nw">passphrase</code>、<wbr><code class="nw">allowDownload</code>、<wbr><code class="nw">stop</code>、<wbr><code class="nw">shareId</code></td><td>创建分享链接，有效期 1 到 3650 天；<code class="nw">stop</code> 为 true 时撤回</td></tr>
-          <tr><td><code class="nw">delete_artifact</code></td><td><code class="nw">id</code>、<wbr><code class="nw">confirm</code></td><td>删除，要带上 <code>confirm: true</code></td></tr>
-          <tr><td><code class="nw">comment_list</code></td><td><code class="nw">id</code></td><td>查看评论，最早的在前</td></tr>
-          <tr><td><code class="nw">comment_create</code></td><td><code class="nw">id</code>、<wbr><code class="nw">body</code>、<wbr><code class="nw">versionNumber</code></td><td>写评论。不写 <code class="nw">versionNumber</code> 就是最新的一版</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="duo" data-reveal>
-      <div class="duo__text">
-        <h3>skill：让 agent 知道什么时候该发布</h3>
-        <p>MCP 给了 agent 手，skill 给它分寸：做完一件值得留存、或者要交给别人看的东西时就发布它，并把链接告诉用户；追加版本之前先读一遍评论；密钥和没给用户看过的草稿不要发。</p>
-        <div class="code">
-          <pre><code>npx skills add xohmai/artkeep</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-        <p>装上之后，哪怕用户没提「Artkeep」，只说「发上去」「给我个链接」「上次那份报告在哪」，agent 也知道该怎么做。</p>
-      </div>
-      <figure class="duo__viz">
-        <blockquote class="quote">
-          <p class="quote__src">SKILL.md · 「什么时候发布」一节，原文</p>
-          <ul>
-            <li>做完了一件值得留存、或者要交给别人看的东西：报告、图表、导出的数据、生成的网页、设计稿、模型输出。别让它只留在这个会话的临时目录里。</li>
-            <li>东西太大或者不适合直接贴进对话：PDF、Word、Excel、几十 MB 的数据。发上去给链接，比把内容倒出来强得多。</li>
-            <li>用户说「发上去」「存一下」「给我个链接」「同步到库里」。</li>
-          </ul>
-        </blockquote>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 部署 ============================== -->
-<section class="section" id="deploy">
-  <div class="container docs">
-    <header class="shead" data-reveal>
-      <p class="eyebrow">部署</p>
-      <h2 class="shead__title">一个容器，一个数据卷。</h2>
-      <p class="shead__lead">需要 Docker。数据库、上传的文件和签名密钥都在容器的 <code class="nw">/data</code> 里，备份和迁移带上这一个目录就行。</p>
-    </header>
-
-    <div class="duo duo--even" data-reveal>
-      <div class="duo__text">
-        <h3>用 compose</h3>
-        <p>仓库里带着 <code class="nw">docker-compose.yml</code>：从源码构建镜像，映射 8787 端口，数据放在 <code class="nw">artkeep-data</code> 卷里。</p>
-        <div class="code">
-          <pre><code>git clone https://github.com/xohmai/<wbr>artkeep.git
-cd artkeep
-docker compose up <span class="tok">-d</span></code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-      </div>
-      <div class="duo__text">
-        <h3>不用 compose</h3>
-        <p>自己构建镜像再启动，效果一样。</p>
-        <div class="code">
-          <pre><code>docker build <span class="tok">-t</span> artkeep .
-docker run <span class="tok">-d</span> <span class="tok">--name</span> artkeep \
-  <span class="tok">-p</span> 8787:8787 <span class="tok">-v</span> artkeep-data:/data artkeep</code></pre>
-          <button class="code__copy" type="button" data-copy aria-label="复制命令">
-            <svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>
-            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
-            <span class="code__toast" role="status" aria-live="polite"></span>
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div data-reveal>
-      <h3 class="docs__title">配置</h3>
-      <p class="docs__lead">都通过环境变量设置，不设就用默认值。</p>
-      <div class="twrap">
-        <table class="ttable ttable--env">
-          <thead><tr><th>变量</th><th>默认值</th><th>说明</th></tr></thead>
-          <tbody>
-            <tr><td><code class="nw">ARTKEEP_ORIGIN</code></td><td>不设</td><td>对外访问的地址，比如 <code class="nw">https://artkeep.example.com</code>。放在反向代理后面时一定要设：请求里的 Host 和 Origin 要和它对上，CLI 登录时打开的授权页地址也靠它</td></tr>
-            <tr><td><code class="nw">ARTKEEP_TRUST_PROXY</code></td><td>关</td><td>设为 <code class="nw">1</code> 时，客户端地址和协议改从 <code class="nw">X-Forwarded-For</code>、<wbr><code class="nw">X-Forwarded-Proto</code> 里取</td></tr>
-            <tr><td><code class="nw">ARTKEEP_DATA_DIR</code></td><td>镜像里是 <code class="nw">/data</code></td><td>数据目录。数据库、上传的文件和签名密钥都在这里</td></tr>
-            <tr><td><code class="nw">ARTKEEP_SECRET</code></td><td>自动生成</td><td>签名用的密钥，64 位十六进制。不设的话在数据目录里生成一个 <code class="nw">secret</code> 文件</td></tr>
-            <tr><td><code class="nw">PORT</code></td><td><code class="nw">8787</code></td><td>监听的端口</td></tr>
-            <tr><td><code class="nw">HOST</code></td><td>镜像里是 <code class="nw">0.0.0.0</code></td><td>监听的地址</td></tr>
-            <tr><td><code class="nw">ARTKEEP_QUOTA_BYTES</code></td><td>磁盘容量</td><td>存储配额。只用来在设置页显示用量，不会拦截上传</td></tr>
-            <tr><td><code class="nw">ARTKEEP_WEB_DIR</code></td><td>自动</td><td>打包好的网页所在的目录。不设时找到 <code class="nw">apps/web/dist</code> 就一并提供</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="duo duo--even" data-reveal>
-      <div class="duo__text">
-        <h3>放在反向代理后面</h3>
-        <ul class="plain">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>设 <code class="nw">ARTKEEP_ORIGIN</code> 为对外地址，设 <code class="nw">ARTKEEP_TRUST_PROXY=1</code>。对外地址是 https 时，登录 Cookie 自动带上 Secure。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>代理对请求体大小的上限不要低于「单个版本上限」（默认 1024 MB），否则大文件会被代理拦下。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>把 <code class="nw">/data</code> 所在的卷持久化，或者挂到宿主机的目录上。</span></li>
-        </ul>
-      </div>
-      <div class="duo__text">
-        <h3>上线后在后台里做的事</h3>
-        <ul class="plain">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>在「成员」里添加同事。第一个账号建好后，公开注册是关着的。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>按需调整上传上限：默认单个文件 100 MB、单个版本合计 1024 MB、每个版本最多 500 个文件。</span></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>给无人值守的机器建一枚 API 密钥，用环境变量 <code class="nw">ARTKEEP_SERVER</code>、<wbr><code class="nw">ARTKEEP_TOKEN</code> 交给它。</span></li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 安全与管理（遮罩展开） ============================== -->
-<section class="section sec" id="security">
-  <div class="container">
-    <div class="sec__panel">
-      <div class="sec__body">
-        <p class="eyebrow">安全与管理</p>
-        <h2 class="sec__title">默认一切私有。</h2>
-        <p class="sec__lead">新发布的工件只有登录成员可见。对外分享必须显式创建，可以设口令和有效期，随时撤回；删除工件时，它的分享链接一并撤下。</p>
-        <ul class="sec__list">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><b>成员由管理员添加</b><span>第一个账号建好后公开注册自动关闭，新成员只能由管理员在「成员」里添加。</span></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg><div><b>API 密钥可吊销</b><span>给 CLI、MCP 和脚本用的凭证，分发布、读取、写评论三种权限；密钥只在创建时显示一次，库里只存哈希。</span></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><div><b>网页预览在沙箱里</b><span>HTML、SVG 这类能带脚本的内容只在沙箱框架里渲染；直接打开文件地址时只允许下载，不会在应用的源上执行。</span></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><div><b>密码只存哈希</b><span>密码和分享口令用 argon2id 哈希；登录 Cookie 设为 HttpOnly、SameSite=Lax。</span></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-scan-line"/></svg><div><b>有频率限制，有操作记录</b><span>登录、分享口令和接口调用都有频率限制。谁在何时发布、删除、分享了什么，在「操作记录」里逐条可查。</span></div></li>
-        </ul>
-      </div>
-      <div class="sec__viz">
-        <div class="sec__media">
-          <figure><div class="shot"><img src="assets/app-admin-keys.webp" alt="管理后台的「API 密钥」页面" width="1400" height="823" loading="lazy" decoding="async"></div><figcaption>API 密钥</figcaption></figure>
-          <figure><div class="shot"><img src="assets/app-admin-audit.webp" alt="管理后台的「操作记录」页面，停在「发布」页签" width="1400" height="823" loading="lazy" decoding="async"></div><figcaption>操作记录</figcaption></figure>
-        </div>
-        <span class="sec__ring" aria-hidden="true"></span>
-        <span class="sec__lock" aria-hidden="true"><svg class="ic"><use href="#i-lock"/></svg></span>
-      </div>
-    </div>
-
-    <div class="admin" data-reveal>
-      <h3 class="admin__title">管理后台</h3>
-      <p class="admin__lead">管理员登录后多出一个「管理后台」，四个页面管住成员、凭证、记录和限制。上面的两张和下面的两张，都是真实的页面截图。</p>
-      <div class="admin__grid">
-        <figure>
-          <div class="shot"><img src="assets/app-admin-members.webp" alt="管理后台的「成员」页面" width="1400" height="587" loading="lazy" decoding="async"></div>
-          <figcaption><b>成员</b>谁是管理员、谁在用、各发了几件工件、有几枚密钥。</figcaption>
-        </figure>
-        <figure>
-          <div class="shot"><img src="assets/app-admin-settings.webp" alt="管理后台的「系统设置」页面：公开注册、上传限制、存储用量" width="1400" height="802" loading="lazy" decoding="async"></div>
-          <figcaption><b>系统设置</b>开关公开注册，调整单个文件、单个版本和文件数的上限，查看存储用量。</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================== 结尾 CTA ============================== -->
-<section class="closing" id="closing">
-  <div class="container closing__inner">
-    <div class="closing__copy" data-reveal>
-      <p class="eyebrow">开始使用</p>
-      <h2 class="closing__title">让 agent 的每一份产出，都有地方落。</h2>
-      <p class="closing__lead">一个容器，一个数据卷，一条命令。</p>
-      <div class="closing__actions">
-        <a class="btn btn--primary" href="https://github.com/xohmai/artkeep" target="_blank" rel="noopener">在 GitHub 上查看<svg class="ic" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a>
-        <a class="btn btn--ghost" href="#start">快速开始</a>
-      </div>
-    </div>
-    <figure class="closing__art" data-reveal style="--i:1">
-      <picture>
-        <source media="(max-width: 640px)" srcset="assets/cta-band-sm.webp">
-        <img src="assets/cta-band.webp" alt="纸艺层叠的山丘与初升的铜色太阳" width="1182" height="625" loading="lazy" decoding="async">
-      </picture>
-    </figure>
-  </div>
-</section>
-
+  </section>
 </main>
 
-<!-- ============================== 页脚 ============================== -->
-<footer class="footer">
-  <div class="container footer__inner">
-    <div class="footer__brand">
-      <a class="brand" href="#top" aria-label="Artkeep 首页">
-        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z" fill="#E0A14E"/>
-          <path d="M2.5 16 16 22.5 29.5 16" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".72"/>
-          <path d="M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="#F3EEE4" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" opacity=".36"/>
-        </svg>
-        <span class="brand__name">Artkeep</span>
-      </a>
-      <p>给人和 agent 共用的自部署工件库。</p>
-    </div>
-    <nav class="footer__col" aria-label="产品">
-      <h3>产品</h3>
-      <ul>
-        <li><a href="#library">工件库</a></li>
-        <li><a href="#publish">发布</a></li>
-        <li><a href="#formats">在线查阅</a></li>
-        <li><a href="#versions">版本与分享</a></li>
-        <li><a href="#agent">Agent 读回</a></li>
-      </ul>
-    </nav>
-    <nav class="footer__col" aria-label="接入">
-      <h3>接入</h3>
-      <ul>
-        <li><a href="#start">快速开始</a></li>
-        <li><a href="#cli">命令行</a></li>
-        <li><a href="#mcp">MCP 与 skill</a></li>
-        <li><a href="#deploy">部署</a></li>
-      </ul>
-    </nav>
-    <nav class="footer__col" aria-label="项目">
-      <h3>项目</h3>
-      <ul>
-        <li><a href="https://github.com/xohmai/artkeep" target="_blank" rel="noopener">GitHub</a></li>
-        <li><a href="https://github.com/xohmai/artkeep/blob/main/LICENSE" target="_blank" rel="noopener">许可证 Apache-2.0</a></li>
-        <li><a href="https://github.com/xohmai/artkeep/issues" target="_blank" rel="noopener">问题反馈</a></li>
-      </ul>
-    </nav>
-  </div>
-  <div class="container footer__bottom">
-    <p>© 2026 Artkeep · Apache-2.0</p>
-    <p><a class="footer__link" href="#security">安全与管理</a></p>
+<footer id="closing">
+  <div class="wrap footer-bar">
+    <a class="brand" href="#top" aria-label="Artkeep 首页"><svg aria-hidden="true"><use href="#logo"/></svg>Artkeep</a>
+    <a href="https://github.com/xohmai/artkeep/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0</a>
+    <nav aria-label="页脚"><a href="#cli">CLI</a><a href="#mcp">MCP</a><a href="#deploy">部署</a><a href="#security">安全</a></nav>
+    <a class="back" href="#top">回到顶部<svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
   </div>
 </footer>
 
-<script src="main.js" defer></script>
+<dialog class="viewer" aria-labelledby="viewer-title" aria-describedby="viewer-description">
+  <div class="viewer-bar">
+    <h2 id="viewer-title"></h2>
+    <button class="zoom" type="button" aria-label="放大截图" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"/></svg><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"/></svg></button>
+    <button type="button" class="close" aria-label="关闭预览" autofocus><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="viewer-image"><img alt=""></div>
+  <div class="viewer-bar" aria-live="polite">
+    <p id="viewer-description"></p>
+    <div class="viewer-controls">
+      <button type="button" class="prev" aria-label="上一张"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg></button>
+      <span></span>
+      <button type="button" class="next" aria-label="下一张"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+    </div>
+  </div>
+</dialog>
+<template id="copy-button">
+  <button type="button" class="copy" aria-label="复制代码"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span role="status"></span></button>
+</template>
 </body>
 </html>
