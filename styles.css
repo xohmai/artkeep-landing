@@ -414,6 +414,7 @@ html:has(.viewer[open]) { overflow: hidden; }
 .viewer-bar h2 { font-size: 18px; margin-right: auto; }
 .viewer-bar p { color: var(--muted); font-size: 15px; margin-right: auto; }
 .viewer-controls { gap: 6px; font: 500 14px var(--mono); white-space: nowrap; }
+.viewer-controls[hidden] { display: none; }
 .viewer button:hover { background: var(--raised); }
 .viewer button:focus-visible { outline-offset: -2px; }
 .viewer-image { display: flex; overflow: auto; background: var(--raised); min-height: 0; }

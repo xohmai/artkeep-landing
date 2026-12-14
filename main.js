@@ -131,10 +131,13 @@ function setZoom(enlarged) {
 function showSample(link) {
   group = [...link.parentElement.querySelectorAll('.sample')];
   current = group.indexOf(link);
-  const title = link.querySelector('strong').textContent;
+  const title = link.dataset.title || link.querySelector('strong').textContent;
+  const caption = link.dataset.caption || link.querySelector('span').textContent;
   viewer.querySelector('h2').textContent = title;
-  viewer.querySelector('p').textContent = link.querySelector('span').textContent;
-  viewer.querySelector('.viewer-controls span').textContent = `${current + 1} / ${group.length}`;
+  viewer.querySelector('p').textContent = caption;
+  const controls = viewer.querySelector('.viewer-controls');
+  controls.hidden = group.length <= 1;
+  controls.querySelector('span').textContent = `${current + 1} / ${group.length}`;
   image.src = link.href;
   image.alt = `${title}的界面截图`;
   setZoom(false);
@@ -146,6 +149,7 @@ function showSample(link) {
 }
 
 function move(offset) {
+  if (group.length <= 1) return;
   showSample(group[(current + offset + group.length) % group.length]);
 }
 
