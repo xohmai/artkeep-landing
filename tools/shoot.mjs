@@ -82,7 +82,7 @@ for (const shot of shots) {
   await page.screenshot({ path: join(outDir, `${shot.name}-hero.png`) });
 
   // 逐屏截图：滚到每个区块顶部（留出导航高度）
-  for (const id of ['why', 'product', 'formats', 'story', 'security', 'start', 'closing']) {
+  for (const id of ['library', 'why', 'product', 'formats', 'story', 'start', 'cli', 'mcp', 'deploy', 'security', 'closing']) {
     await page.evaluate((elId) => {
       const top = document.getElementById(elId).getBoundingClientRect().top + window.scrollY;
       window.scrollTo({ top, behavior: 'instant' });
@@ -120,11 +120,11 @@ for (const shot of shots) {
       docHeight: document.documentElement.scrollHeight,
       fonts: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`),
       artInsideClosing: inside('.closing__art', '.closing__inner'),
-      chipBelowDoc: (() => {
+      // 首屏的评论小卡片贴在截图的下沿上，可以压住一点点，不能盖住截图的内容
+      chipAtShotBottom: (() => {
         const chip = rectOf('.hero__layer--chip');
-        const doc = rectOf('.doc');
-        const page = rectOf('.doc__page');
-        return !!(chip && page && chip.y >= page.y + page.h);
+        const shot = rectOf('.hero__shot');
+        return !!(chip && shot && chip.y >= shot.y + shot.h - 40);
       })(),
       stageVisible: (() => {
         const stage = document.querySelector('.story__stage');

@@ -126,12 +126,9 @@
       const toast = btn.querySelector('.code__toast');
       if (toast) toast.textContent = '已复制';
       btn.classList.add('is-done');
-      const plain = btn.classList.contains('mini-btn');
-      if (plain) btn.textContent = '已复制';
       window.clearTimeout(btn._timer);
       btn._timer = window.setTimeout(() => {
         btn.classList.remove('is-done');
-        if (plain) btn.textContent = '复制';
       }, 1600);
     } catch {
       /* 复制失败时保持原样 */
