@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Artkeep — 你和 Agent 的共享工件库</title>
-  <meta name="description" content="开源、可自部署的工件库。通过网页、CLI 或 MCP 发布报告、表格、网页和代码。团队在线预览、评论和分享，Agent 读取反馈后继续更新。">
+  <meta name="description" content="开源、可自部署的工件库。通过网页、CLI 或 MCP 发布报告、表格、网页和代码。默认仅自己可见，可随时对团队开放或生成外链分享，Agent 读取反馈后继续更新。">
   <meta name="theme-color" content="#0e0d0b">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Artkeep — 你和 Agent 的共享工件库">
-  <meta property="og:description" content="用一条固定链接分享报告、表格、网页和代码。团队在线查阅和评论，Agent 读取反馈后继续更新。">
+  <meta property="og:description" content="用一条固定链接交付报告、表格、网页和代码。默认仅自己可见，按需对团队开放或建外链分享，Agent 读取反馈后继续更新。">
   <meta property="og:url" content="https://xohmai.github.io/artkeep-landing/">
   <meta property="og:image" content="https://xohmai.github.io/artkeep-landing/assets/og.jpg">
   <meta property="og:image:width" content="1200">
@@ -103,7 +103,7 @@
     <div class="hero-copy">
       <p class="eyebrow">开源<span>·</span>自部署<span>·</span><span class="license">Apache-2.0</span></p>
       <h1 id="headline">你和 <span lang="en">Agent</span> 的<br><em>共享工件库。</em></h1>
-      <p class="hero-description">一条命令，把报告、表格和网页发布为工件。<br>团队在线评论，Agent 更新版本，链接不变。</p>
+      <p class="hero-description">一条命令，把报告、表格和网页发布为工件。<br>默认仅自己可见，按需对团队开放，Agent 持续更新版本。</p>
       <div class="actions">
         <a class="btn primary" href="#start">快速开始<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
         <a class="btn secondary" href="#story" id="demo"><svg class="icon" aria-hidden="true"><use href="#i-circle-play"/></svg>查看演示</a>
@@ -179,8 +179,8 @@
         <svg class="feature-icon" viewBox="0 0 36 36" aria-hidden="true">
           <path d="M14 15 23 10m-9 11 9 5"/><circle cx="27" cy="8" r="4.5"/><circle cx="27" cy="28" r="4.5"/><circle class="accent" cx="9" cy="18" r="5"/>
         </svg>
-        <h2>安全分享</h2>
-        <p>设置口令和有效期，<br>可禁用下载或撤回链接。</p>
+        <h2>权限与分享</h2>
+        <p>默认仅自己可见，<br>可对团队开放或建外链。</p>
       </article>
     </div>
   </section>
@@ -192,20 +192,20 @@
       <div class="tour-grid">
         <div class="steps" aria-label="演示步骤">
           <a class="sample" href="assets/app-library-top.webp" aria-current="step">
-            <strong>在工件库中找到月报</strong>
-            <span>把月报和源数据一起发布。按项目筛选，或搜索标签和标题，就能找到整份工件。</span>
+            <strong>在工件库中管理工件</strong>
+            <span>把月报和源数据一起发布，默认仅自己可见。按项目、可见范围筛选，或搜索标签和标题，就能找到整份工件。</span>
           </a>
           <a class="sample" href="assets/app-detail.webp">
-            <strong>和同事一起审阅</strong>
-            <span>打开工件链接，对照 PDF 和数据表查看销售额。同事发现数字有出入，直接在这一版下留言。</span>
+            <strong>在团队中开放并审阅</strong>
+            <span>确认无误后一键对团队开放，同事打开固定链接对照 PDF 和数据表审阅，直接针对当前版本留言。</span>
           </a>
           <a class="sample" href="assets/app-bento-versions.webp">
             <strong>让 Agent 跟进修改</strong>
             <span>Agent 通过 MCP 读取评论，核对数据后发布新版。原链接指向最新版，旧版仍可查阅和对比。</span>
           </a>
           <a class="sample" href="assets/app-bento-share.webp">
-            <strong>分享给团队外的人</strong>
-            <span>创建一条七天有效的分享链接，按需设置下载权限。收件人无需账号，用手机也能看。</span>
+            <strong>控制可见范围并对外分享</strong>
+            <span>随时切换「仅自己可见」与「团队开放」，也可创建带有效期和口令的免登录链接，按需控制下载权限。</span>
           </a>
         </div>
         <a class="screen" href="assets/app-library-top.webp" aria-label="放大查看演示截图">
@@ -279,7 +279,7 @@ docker run <b>-d --name</b> artkeep \
         <div class="answer">
           <p>打开 <a href="http://localhost:8787" target="_blank" rel="noopener">http://localhost:8787</a>，注册第一个账号。这个账号自动成为管理员，随后公开注册会自动关闭。</p>
           <p>在「管理后台」的「成员」中添加同事。现在就可以点击「上传」，拖入一个文件或整个文件夹，填写标题并发布。</p>
-          <a class="text-link sample" href="assets/app-bento-publish.webp" data-title="发布界面" data-caption="拖入单个文件或整个文件夹，目录结构会保留，填写标题即可发布。">查看发布界面<svg class="icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></a>
+          <a class="text-link sample" href="assets/app-bento-publish.webp" data-title="发布界面" data-caption="拖入单个文件或整个文件夹，目录结构会保留，选择可见范围并填写标题即可发布。">查看发布界面<svg class="icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></a>
         </div>
       </details>
       <details id="cli">
@@ -297,11 +297,12 @@ artkeep login <b>--server</b> http://localhost:8787</code></pre></div>
               <table>
                 <thead><tr><th>命令</th><th>做什么</th></tr></thead>
                 <tbody>
-                  <tr><td><code>publish &lt;文件或目录&gt; --title "标题"</code></td><td>发布。目录里的文件按相对路径保留。<code>--tag</code>、<wbr><code>--description</code>、<wbr><code>--project</code>、<wbr><code>--main</code>、<wbr><code>--message</code> 可选</td></tr>
+                  <tr><td><code>publish &lt;文件或目录&gt; --title "标题"</code></td><td>发布。目录里的文件按相对路径保留。<code>--tag</code>、<wbr><code>--description</code>、<wbr><code>--project</code>、<wbr><code>--main</code>、<wbr><code>--message</code>、<wbr><code>--team</code>、<wbr><code>--private</code> 可选</td></tr>
                   <tr><td><code>publish &lt;id&gt; &lt;路径&gt; --message "说明"</code></td><td>给已有的工件追加一个版本</td></tr>
-                  <tr><td><code>list</code></td><td>列出工件。<code>--q</code>、<wbr><code>--tag</code>、<wbr><code>--project</code>、<wbr><code>--kind</code>、<wbr><code>--range</code>、<wbr><code>--sort</code>、<wbr><code>--limit</code>、<wbr><code>--offset</code> 筛选和翻页</td></tr>
+                  <tr><td><code>list</code></td><td>列出工件。<code>--q</code>、<wbr><code>--tag</code>、<wbr><code>--project</code>、<wbr><code>--kind</code>、<wbr><code>--visibility</code>、<wbr><code>--all</code>（管理员）、<wbr><code>--range</code>、<wbr><code>--sort</code>、<wbr><code>--limit</code>、<wbr><code>--offset</code> 筛选和翻页</td></tr>
                   <tr><td><code>get &lt;id&gt;</code></td><td>查看工件的版本历史和文件清单。<code>--path &lt;文件&gt;</code> 取出那个文件，<code>-v &lt;版本号&gt;</code> 指定版本，<code>--out &lt;目录&gt;</code> 下载</td></tr>
                   <tr><td><code>open &lt;id&gt;</code></td><td>在浏览器里打开</td></tr>
+                  <tr><td><code>visibility &lt;id&gt; &lt;private|team&gt;</code></td><td>调整工件在团队内的可见范围：仅自己可见，或在团队中开放</td></tr>
                   <tr><td><code>share &lt;id&gt;</code></td><td>创建分享链接。<code>--days &lt;天数&gt;</code>、<wbr><code>--passphrase [口令]</code>、<wbr><code>--no-download</code> 可选</td></tr>
                   <tr><td><code>unshare &lt;id&gt;</code></td><td>撤回分享。不指定就撤回所有还有效的，<code>--share &lt;链接&gt;</code> 只撤一条</td></tr>
                   <tr><td><code>delete &lt;id&gt;</code></td><td>删除工件，所有版本、评论和分享链接一并删除，没法恢复。会先确认，脚本里用 <code>--yes</code></td></tr>
@@ -335,10 +336,11 @@ artkeep login <b>--server</b> http://localhost:8787</code></pre></div>
               <table>
                 <thead><tr><th>工具</th><th>参数</th><th>做什么</th></tr></thead>
                 <tbody>
-                  <tr><td><code>publish_artifact</code></td><td><code>path</code>、<wbr><code>artifactId</code>、<wbr><code>title</code>、<wbr><code>description</code>、<wbr><code>tags</code>、<wbr><code>project</code>、<wbr><code>mainPath</code>、<wbr><code>message</code>、<wbr><code>baseline</code></td><td>发布文件或目录。带 <code>artifactId</code> 是追加版本，<code>baseline</code> 填最后一次读到的版本号，对不上服务端就拒绝</td></tr>
-                  <tr><td><code>list_artifacts</code></td><td><code>q</code>、<wbr><code>tag</code>、<wbr><code>project</code>、<wbr><code>limit</code>、<wbr><code>offset</code></td><td>按关键词、标签、项目列出工件</td></tr>
+                  <tr><td><code>publish_artifact</code></td><td><code>path</code>、<wbr><code>artifactId</code>、<wbr><code>title</code>、<wbr><code>description</code>、<wbr><code>tags</code>、<wbr><code>project</code>、<wbr><code>visibility</code>、<wbr><code>mainPath</code>、<wbr><code>message</code>、<wbr><code>baseline</code></td><td>发布文件或目录。带 <code>artifactId</code> 是追加版本，<code>baseline</code> 填最后一次读到的版本号，对不上服务端就拒绝</td></tr>
+                  <tr><td><code>list_artifacts</code></td><td><code>q</code>、<wbr><code>tag</code>、<wbr><code>project</code>、<wbr><code>visibility</code>、<wbr><code>includeAll</code>、<wbr><code>limit</code>、<wbr><code>offset</code></td><td>按关键词、标签、项目和可见范围列出工件</td></tr>
                   <tr><td><code>read_artifact</code></td><td><code>id</code>、<wbr><code>path</code>、<wbr><code>version</code></td><td>读取工件信息、版本和评论。指定 <code>path</code> 时返回对应文件的文本</td></tr>
                   <tr><td><code>open_artifact</code></td><td><code>id</code>、<wbr><code>version</code>、<wbr><code>path</code></td><td>在用户的浏览器里打开，返回链接</td></tr>
+                  <tr><td><code>set_artifact_visibility</code></td><td><code>id</code>、<wbr><code>visibility</code></td><td>调整工件在团队内的可见范围：<code>private</code>（仅自己可见）或 <code>team</code>（团队开放）</td></tr>
                   <tr><td><code>share_artifact</code></td><td><code>id</code>、<wbr><code>expiresDays</code>、<wbr><code>passphrase</code>、<wbr><code>allowDownload</code>、<wbr><code>stop</code>、<wbr><code>shareId</code></td><td>创建分享链接，有效期 1 到 3650 天。<code>stop</code> 为 true 时撤回</td></tr>
                   <tr><td><code>delete_artifact</code></td><td><code>id</code>、<wbr><code>confirm</code></td><td>删除，要带上 <code>confirm: true</code></td></tr>
                   <tr><td><code>comment_list</code></td><td><code>id</code></td><td>查看评论，最早的在前</td></tr>
@@ -362,13 +364,13 @@ artkeep login <b>--server</b> http://localhost:8787</code></pre></div>
       <details id="security">
         <summary>谁能看到我发布的工件？</summary>
         <div class="answer">
-          <p>默认只有登录成员可以查看。对外分享需要单独创建链接，可以设置口令、有效期和下载权限。撤回链接后，外部访客就无法再通过它访问。</p>
-          <p>管理员可以为脚本和 Agent 分别授予发布、读取和评论权限，随时吊销 API 密钥。发布、删除和分享操作都有记录。</p>
+          <p>默认只有创建者和管理员可以查看，适合先沉淀个人与 Agent 产出；需要让同事一起看时，可一键在团队中开放，让所有登录成员查阅、评论和追加版本（管理后台也可将默认范围切为团队可见）。对外分享可单独创建带有效期、口令和下载权限的链接，随时撤回。</p>
+          <p>管理员默认在首页也只看自己的和团队开放的工件，可按需开启「含他人私密」查看全部成员工件；同时可为脚本和 Agent 分别授予发布、读取和评论权限，随时吊销 API 密钥。发布、可见范围变更、删除和分享操作都有记录。</p>
           <div class="admin-shots">
             <a class="sample" href="assets/app-admin-members.webp"><strong>成员</strong><span>管理员可以添加成员，查看每个人发布的工件和密钥数量。</span></a>
             <a class="sample" href="assets/app-admin-keys.webp"><strong>API 密钥</strong><span>密钥只在创建时显示一次，数据库中仅保存哈希。</span></a>
             <a class="sample" href="assets/app-admin-audit.webp"><strong>操作记录</strong><span>按操作类型查看时间、成员和相关工件。</span></a>
-            <a class="sample" href="assets/app-admin-settings.webp"><strong>系统设置</strong><span>管理公开注册、上传上限和存储用量。</span></a>
+            <a class="sample" href="assets/app-admin-settings.webp"><strong>系统设置</strong><span>管理公开注册、新建工件默认可见范围、上传上限和存储用量。</span></a>
           </div>
         </div>
       </details>
