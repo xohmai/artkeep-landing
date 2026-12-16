@@ -330,7 +330,7 @@ artkeep login <b>--server</b> http://localhost:8787</code></pre></div>
           <div class="code"><pre><code>npx skills add xohmai/artkeep</code></pre></div>
           <details class="reference">
             <summary>MCP 工具与访问范围</summary>
-            <p>服务默认只能从启动目录读取本地文件，可用 <code>ARTKEEP_MCP_ROOT</code> 指定工作目录。读取文本时最多返回 256 KB。要取回二进制文件，请用 <code>artkeep get</code>。</p>
+            <p>服务默认只能从启动目录读取本地文件，全局配置跨项目使用时可用 <code>ARTKEEP_MCP_ROOT</code> 指定工作根目录（相对路径按该根目录而非会话目录解析，建议传绝对路径）。读取文本时最多返回 256 KB。要取回二进制文件，请用 <code>artkeep get</code>。</p>
             <div class="table-wrap" tabindex="0" role="region" aria-label="MCP 工具">
               <table>
                 <thead><tr><th>工具</th><th>参数</th><th>做什么</th></tr></thead>
