@@ -1,0 +1,168 @@
+<!doctype html>
+<!-- Generated from README.en.md by tools/build-docs.mjs -->
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User guide · Artkeep Docs</title>
+  <meta name="theme-color" content="#0e0d0b">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    // 在加载样式之前恢复用户选择，首次访问始终使用深色。
+    try {
+      if (localStorage.getItem('artkeep-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f3efe6';
+        document.querySelector('link[rel="icon"]').href = '../assets/favicon-light.svg';
+      }
+    } catch { /* 禁用本地存储时仍可在当前页切换主题。 */ }
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+  <noscript><style>#theme-toggle, #contents-toggle { display:none } @media (max-width:880px) { .docs-layout .docs-sidebar { display:block; position:static; height:auto; border:0 } }</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 32 32">
+    <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z"/>
+    <path d="M2.5 16 16 22.5 29.5 16M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+<symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.45-5.3 5.73.41.36.78 1.07.78 2.16l-.02 3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+  </symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
+<symbol id="i-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+</svg>
+<a class="skip" href="#content">Skip to content</a>
+<header class="docs-header site-header">
+  <div class="docs-wrap nav-bar">
+    <a href="../" class="brand" aria-label="Artkeep home"><svg aria-hidden="true"><use href="#logo"/></svg>Artkeep</a>
+    <a class="docs-label" href="en.html">Docs</a>
+    <nav class="nav-tools" aria-label="Main">
+      <a class="home-link" href="../">Website</a>
+      <a href="./" lang="zh-CN">简体中文</a>
+      <a class="github" href="https://github.com/xohmai/artkeep" aria-label="GitHub" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <button type="button" id="theme-toggle" aria-label="Switch theme"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg></button>
+    </nav>
+  </div>
+  <button type="button" id="contents-toggle" aria-haspopup="dialog" aria-controls="contents-drawer" aria-expanded="false"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg>Menu<span>User guide</span></button>
+</header>
+<div class="docs-wrap docs-layout">
+  <aside class="docs-sidebar">
+    <nav id="docs-nav" aria-label="Documentation">
+      <div class="docs-pages">
+        <a href="en.html" aria-current="page"><svg aria-hidden="true" class="icon"><use href="#i-file-text"/></svg>User guide</a>
+        <a href="cli.html"><svg aria-hidden="true" class="icon"><use href="#i-file-code-2"/></svg>CLI and MCP</a>
+      </div>
+      <p>On this page</p>
+      <div class="docs-toc">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#quick-start">Quick start</a>
+        <a href="#publish-your-first-artifact">Publish your first artifact</a>
+        <a href="#connect-an-agent">Connect an agent</a>
+        <a href="#cli--skill-recommended" class="subsection">CLI &amp; Skill (Recommended)</a>
+        <a href="#python-without-nodejs" class="subsection">Python without Node.js</a>
+        <a href="#local-mcp-clients" class="subsection">Local MCP clients</a>
+        <a href="#visibility-and-sharing">Visibility and sharing</a>
+        <a href="#development">Development</a>
+        <a href="#license">License</a>
+      </div>
+    </nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <article class="docs-body">
+      <header class="docs-hero">
+        <h1 id="overview" tabindex="-1">Artkeep user guide</h1>
+        <p class="docs-lead">Self-host in minutes, publish versioned artifacts, and collaborate with agents.</p>
+      </header>
+      <div class="docs-cards" aria-label="Quick links">
+        <a class="docs-card" href="#quick-start"><strong>Self-host in 5 min</strong><span>Single Docker container, health check &amp; first admin</span></a>
+        <a class="docs-card" href="cli.html"><strong>CLI &amp; MCP reference</strong><span>Commands, local stdio MCP server &amp; Python script</span></a>
+        <a class="docs-card" href="operations.html"><strong>Operations (中文)</strong><span>Reverse proxy, API keys, backups &amp; recovery</span></a>
+      </div>
+<p><strong>A self-hosted artifact library for you and your agents.</strong> Publish technical docs, code, datasets and interactive web pages as versioned artifacts. Teammates comment on specific versions; agents read feedback and ship updates at the same permanent URL.</p>
+<p>An artifact holds a single file or a complete folder with relative paths intact. Preview Markdown, code, JSON, PDF, Word, Excel, CSV, images, audio, video and sandboxed multi-file HTML directly in the browser. Presentations and encrypted PDFs require downloading the original.</p>
+<h2 id="quick-start" tabindex="-1">Quick start<a href="#quick-start" class="permalink" aria-label="Link to Quick start">#</a></h2>
+<aside class="callout callout-tip"><p class="callout-title">Tip</p><p><strong>Already on a team instance?</strong> Get the URL and an account from your admin, then jump to <a href="#publish-your-first-artifact">Publish your first artifact</a> or <a href="#connect-an-agent">Connect an agent</a>. Browser uploads require no local Node.js.</p></aside>
+<p>Self-hosting requires Git and Docker Compose (publishes port <code>8787</code> by default):</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">git</span> clone https://github.com/xohmai/<span class="hl-kw">artkeep</span>.<span class="hl-kw">git</span>
+<span class="hl-kw">cd</span> <span class="hl-kw">artkeep</span>
+<span class="hl-kw">docker</span> compose up <span class="hl-flag">-d</span>
+<span class="hl-kw">curl</span> <span class="hl-flag">-fsS</span> <span class="hl-flag">--retry</span> 10 <span class="hl-flag">--retry-all-errors</span> <span class="hl-flag">--retry-delay</span> 1 http://localhost:8787/api/health</code></pre></div>
+<p>Once <code>/api/health</code> returns <code>{&quot;ok&quot;:true}</code>, open <a href="http://localhost:8787">http://localhost:8787</a> (or your actual URL) and register the first account.</p>
+<aside class="callout callout-important"><p class="callout-title">Important</p><p><strong>The first registered account becomes the administrator</strong>, and public signup closes automatically. Restrict port <code>8787</code> during setup, then add teammates under Admin → Members.</p></aside>
+<p>A single container persists SQLite, uploaded files and the signing secret under <code>/data</code>. For reverse proxies, environment variables and backups, see the <a href="operations.html">Operations guide</a>.</p>
+<h2 id="publish-your-first-artifact" tabindex="-1">Publish your first artifact<a href="#publish-your-first-artifact" class="permalink" aria-label="Link to Publish your first artifact">#</a></h2>
+<p>Try a review loop on a fictional <code>GET /v1/projects</code> spec: <a href="../assets/projects-api.zip">download the v1 sample</a> or create a minimal folder:</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">mkdir</span> <span class="hl-flag">-p</span> projects-api/examples
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;# Projects API&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> <span class="hl-str">&#x27;`GET /v1/projects`&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> \
+  <span class="hl-str">&#x27;Pass `next_cursor` as `cursor` on the next request.&#x27;</span> &gt; projects-api/api.md
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;{&quot;items&quot;:[{&quot;id&quot;:&quot;p1&quot;}],&quot;next_cursor&quot;:&quot;p1&quot;}&#x27;</span> &gt; projects-api/examples/first.json</code></pre></div>
+<ol>
+<li><strong>Publish v1</strong>: Click Upload, drop <code>projects-api</code>, pick <code>api.md</code> as the main file and publish (private by default). Save the permanent URL.</li>
+<li><strong>Comment on v1</strong>: Switch to team visibility for a reviewer or leave a test comment: <em>&quot;When should pagination stop? Document <code>next_cursor: null</code> and add a last-page response.&quot;</em></li>
+<li><strong>Append v2</strong>: Hand the URL to an agent or update <code>api.md</code> and add <code>examples/last.json</code>, then upload the complete folder via More → Append version.</li>
+<li><strong>Verify at the same URL</strong>: Reopen the original link to see v2 and all three files; click the <code>v1</code> badge next to the comment to revisit the first draft. See the <a href="cli.html#review-an-api-document">CLI walkthrough</a>.</li>
+</ol>
+<aside class="callout callout-warning"><p class="callout-title">Warning</p><p><strong>Every version is a full snapshot.</strong> Always upload the complete folder—omitted files remain only in older versions. Pass the latest version number as <code>baseline</code> to prevent overwriting concurrent updates.</p></aside>
+<h2 id="connect-an-agent" tabindex="-1">Connect an agent<a href="#connect-an-agent" class="permalink" aria-label="Link to Connect an agent">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>Environment</th><th>Recommended setup</th><th>Requirement</th></tr></thead><tbody><tr><td>Coding agent with terminal</td><td><strong>CLI + Agent Skill</strong></td><td>Node.js ≥ 22.12.0</td></tr><tr><td>No Node.js</td><td><strong>Bundled Python script</strong></td><td>Python 3.8+ (stdlib only)</td></tr><tr><td>Local stdio MCP client</td><td><strong>Local MCP server</strong></td><td>Node.js ≥ 22.12.0</td></tr></tbody></table></div>
+<h3 id="cli--skill-recommended" tabindex="-1">CLI &amp; Skill (Recommended)<a href="#cli--skill-recommended" class="permalink" aria-label="Link to CLI &amp; Skill (Recommended)">#</a></h3>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">npm</span> install <span class="hl-flag">-g</span> <span class="hl-kw">artkeep</span>
+<span class="hl-kw">artkeep</span> login <span class="hl-flag">--server</span> http://localhost:8787
+<span class="hl-kw">artkeep</span> whoami
+<span class="hl-kw">npx</span> skills add xohmai/<span class="hl-kw">artkeep</span></code></pre></div>
+<h3 id="python-without-nodejs" tabindex="-1">Python without Node.js<a href="#python-without-nodejs" class="permalink" aria-label="Link to Python without Node.js">#</a></h3>
+<p>Copy the <a href="https://github.com/xohmai/artkeep/tree/main/skills/artkeep/">Skill directory</a>, request an API key from your admin and configure <code>ARTKEEP_SERVER</code> and <code>ARTKEEP_TOKEN</code>:</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py whoami
+<span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py list <span class="hl-flag">--limit</span> 3</code></pre></div>
+<h3 id="local-mcp-clients" tabindex="-1">Local MCP clients<a href="#local-mcp-clients" class="permalink" aria-label="Link to Local MCP clients">#</a></h3>
+<p>After signing in with the CLI, configure <code>artkeep mcp</code> (set <code>ARTKEEP_MCP_ROOT</code> for cross-project publishing). See <a href="cli.html#local-mcp-server">CLI and MCP</a>.</p>
+<p>Verify read-only access first, then send the artifact URL with this prompt:</p>
+<blockquote>
+<p>Read the latest version and comments of this artifact. Document the pagination stop condition and add <code>examples/last.json</code> while keeping the first example. Show me the diff first; once approved, append the complete folder using the version you read as <code>baseline</code>, and return the original URL and new version number.</p>
+</blockquote>
+<h2 id="visibility-and-sharing" tabindex="-1">Visibility and sharing<a href="#visibility-and-sharing" class="permalink" aria-label="Link to Visibility and sharing">#</a></h2>
+<ul>
+<li><strong>Workspace access</strong>: New artifacts default to <strong>private</strong> (creator and admins only; default configurable in Admin Settings). <strong>Team</strong> artifacts let all signed-in members view, comment, append and share.</li>
+<li><strong>Public links</strong>: Open the latest version without login, with optional expiry, passphrase and download toggle.</li>
+</ul>
+<aside class="callout callout-warning"><p class="callout-title">Warning</p><p><strong>Switching back to private does not revoke existing public links.</strong> Revoke them explicitly in the sharing panel or via <code>artkeep unshare</code>.</p></aside>
+<h2 id="development" tabindex="-1">Development<a href="#development" class="permalink" aria-label="Link to Development">#</a></h2>
+<p>Requires Node.js ≥ 24 and pnpm (see <a href="https://github.com/xohmai/artkeep/blob/main/package.json">package.json</a>):</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">pnpm</span> install
+<span class="hl-kw">pnpm</span> build
+<span class="hl-kw">pnpm</span> typecheck &amp;&amp; <span class="hl-kw">pnpm</span> test
+<span class="hl-kw">pnpm</span> start</code></pre></div>
+<h2 id="license" tabindex="-1">License<a href="#license" class="permalink" aria-label="Link to License">#</a></h2>
+<p><a href="https://github.com/xohmai/artkeep/blob/main/LICENSE">Apache-2.0</a></p>
+    </article>
+    <nav class="docs-pager" aria-label="More documentation">
+      
+      <a rel="next" href="cli.html">CLI and MCP<svg aria-hidden="true" class="icon"><use href="#i-arrow-right"/></svg></a>
+    </nav>
+    <div class="docs-meta">
+      <a href="https://github.com/xohmai/artkeep/blob/main/README.en.md" target="_blank" rel="noopener">View source on GitHub<svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <a href="#overview">Back to top<svg aria-hidden="true" class="icon"><use href="#i-arrow-up"/></svg></a>
+    </div>
+  </main>
+</div>
+<dialog id="contents-drawer" aria-labelledby="drawer-label">
+  <div class="drawer-bar"><strong id="drawer-label">Documentation</strong><button type="button" autofocus aria-label="Close menu"><svg aria-hidden="true" class="icon"><use href="#i-x"/></svg></button></div>
+</dialog>
+<template id="copy-button">
+  <button type="button" class="copy" aria-label="Copy code"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span role="status"></span></button>
+</template>
+</body>
+</html>

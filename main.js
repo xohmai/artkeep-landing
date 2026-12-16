@@ -1,28 +1,5 @@
 'use strict';
 
-// The saved preference has already been applied before first paint.
-const themeButton = document.querySelector('#theme-toggle');
-const root = document.documentElement;
-function applyTheme(theme) {
-  const light = theme === 'light';
-  root.dataset.theme = light ? 'light' : 'dark';
-  const label = light ? '切换至深色模式' : '切换至浅色模式';
-  themeButton.setAttribute('aria-label', label);
-  themeButton.title = label;
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--page').trim();
-  document.querySelector('link[rel="icon"]').href = light ? 'assets/favicon-light.svg' : 'assets/favicon.svg';
-}
-applyTheme(root.dataset.theme);
-themeButton.addEventListener('click', () => {
-  applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
-  try {
-    localStorage.setItem('artkeep-theme', root.dataset.theme);
-  } catch { /* Storage may be unavailable in private or embedded browsers. */ }
-});
-window.addEventListener('storage', (event) => {
-  if (event.key === 'artkeep-theme' || event.key === null) applyTheme(event.newValue);
-});
-
 // Start all three layers together and suspend them while the artwork is hidden.
 const artwork = document.querySelector('.hero-art');
 const stack = artwork.querySelector('.stack');
@@ -94,8 +71,13 @@ matchMedia('(max-width: 740px)').addEventListener('change', () => setMenu(false)
 
 // Open an anchored guide or FAQ before the browser scrolls to its contents.
 function reveal(hash) {
-  const section = document.getElementById(hash.slice(1))?.closest('details');
+  const target = document.getElementById(hash.slice(1));
+  const section = target?.closest('details');
   if (section) section.open = true;
+  if (hash === '#start') {
+    document.querySelector('#deploy').open = true;
+    document.querySelector('#setup').open = true;
+  }
 }
 reveal(location.hash);
 window.addEventListener('hashchange', () => reveal(location.hash));
@@ -107,6 +89,8 @@ document.querySelectorAll('a[href^="#"]').forEach((link) => {
 const steps = document.querySelector('.steps');
 const screenLink = document.querySelector('.screen');
 const screenImage = screenLink.querySelector('img');
+const stageStatus = document.querySelector('#stage-status');
+const stageCallout = document.querySelector('#stage-callout');
 const frame = viewer.querySelector('.viewer-image');
 const image = frame.querySelector('img');
 const zoom = viewer.querySelector('.zoom');
@@ -117,9 +101,73 @@ function selectStep(step) {
   steps.querySelector('[aria-current]')?.removeAttribute('aria-current');
   step.setAttribute('aria-current', 'step');
   screenLink.href = step.href;
+  screenLink.querySelector('source').srcset = step.dataset.focus;
+  // 桌面端始终展示完整一致的应用窗口，拒绝突兀的模糊局部裁图；移动端通过 <source> 展示清晰焦点图。
   screenImage.src = step.href;
   screenImage.alt = step.querySelector('strong').textContent;
+  screenLink.setAttribute('aria-label', `查看完整截图，${screenImage.alt}`);
+  if (stageStatus && step.dataset.badge) stageStatus.textContent = step.dataset.badge;
+  if (stageCallout && step.dataset.callout) stageCallout.textContent = step.dataset.callout;
 }
+
+// The label, available modes and full-size image all come from the same file link.
+const formatList = document.querySelector('.format-list');
+const formats = [...formatList.querySelectorAll('a')];
+const preview = document.querySelector('.format-preview');
+const modeGroup = preview.querySelector('.format-modes');
+const formatTag = preview.querySelector('#format-tag');
+const formatImage = preview.querySelector('img');
+const mobileSource = preview.querySelector('source');
+const mobileMarkdown = mobileSource.srcset;
+const formatShot = preview.querySelector('.format-shot');
+let selected = formats[0];
+
+function selectFormat(link, mode = 0) {
+  selected.removeAttribute('aria-current');
+  selected = link;
+  link.setAttribute('aria-current', 'true');
+  const { title, format, surface = 'dark', tag = '', modes, alt } = link.dataset;
+  const options = modes?.split(',');
+  const label = options ? `${title} · ${options[mode]}` : title;
+  // CSV 原文为深色代码视图，自动切为 dark 无边框舞台
+  const resolvedSurface = format === 'csv' && mode === 1 ? 'dark' : surface;
+  preview.dataset.format = format;
+  preview.dataset.surface = resolvedSurface;
+  preview.toggleAttribute('data-alternate', mode === 1);
+  preview.querySelector('strong').textContent = title;
+  if (formatTag) formatTag.textContent = tag;
+  preview.querySelector('p').textContent = link.querySelector('span').textContent;
+  modeGroup.hidden = !options;
+  if (options) options.forEach((name, index) => {
+    const button = modeGroup.children[index];
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(mode === index));
+  });
+  const src = mode ? alt : link.href;
+  mobileSource.srcset = format === 'markdown' && !mode ? mobileMarkdown : src;
+  formatImage.src = src;
+  formatImage.alt = `${label}的界面截图`;
+  formatShot.href = src;
+  formatShot.setAttribute('aria-label', `查看完整截图，${label}`);
+  preview.querySelector('.text-link').href = src;
+  formatShot.scrollTo(0, 0);
+}
+
+[...modeGroup.children].forEach((button, index) => {
+  button.addEventListener('click', () => selectFormat(selected, index));
+});
+formatList.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const i = formats.indexOf(event.target);
+  const cols = getComputedStyle(formatList).gridTemplateColumns.split(' ').length;
+  const destination = { ArrowLeft: i - 1, ArrowRight: i + 1, ArrowUp: i - cols, ArrowDown: i + cols,
+    Home: 0, End: formats.length - 1 }[event.key];
+  if (i < 0 || destination == null) return;
+  event.preventDefault();
+  const link = formats[(destination + formats.length) % formats.length];
+  selectFormat(link);
+  link.focus();
+});
 
 function setZoom(enlarged) {
   frame.classList.toggle('large', enlarged);
@@ -129,6 +177,7 @@ function setZoom(enlarged) {
 }
 
 function showSample(link) {
+  if (formatList.contains(link) && link !== selected) selectFormat(link);
   group = [...link.parentElement.querySelectorAll('.sample')];
   current = group.indexOf(link);
   const title = link.dataset.title || link.querySelector('strong').textContent;
@@ -138,8 +187,8 @@ function showSample(link) {
   const controls = viewer.querySelector('.viewer-controls');
   controls.hidden = group.length <= 1;
   controls.querySelector('span').textContent = `${current + 1} / ${group.length}`;
-  image.src = link.href;
-  image.alt = `${title}的界面截图`;
+  image.src = link === selected ? formatShot.href : link.href;
+  image.alt = link === selected ? formatImage.alt : `${title}的界面截图`;
   setZoom(false);
   if (steps.contains(link)) selectStep(link);
   if (!viewer.open) {
@@ -153,13 +202,14 @@ function move(offset) {
   showSample(group[(current + offset + group.length) % group.length]);
 }
 
-document.querySelectorAll('.sample, .screen, #demo').forEach((link) => {
+document.querySelectorAll('.sample, .screen, .format-preview a').forEach((link) => {
   link.addEventListener('click', (event) => {
     if (!viewer.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (link.id === 'demo') showSample(steps.querySelector('.sample'));
-    else if (link === screenLink) showSample(steps.querySelector('[aria-current]'));
-    else if (steps.contains(link) && !link.hasAttribute('aria-current')) selectStep(link);
+    if (link === screenLink) showSample(steps.querySelector('[aria-current]'));
+    else if (steps.contains(link)) selectStep(link);
+    else if (formatList.contains(link)) selectFormat(link);
+    else if (preview.contains(link)) showSample(selected);
     else showSample(link);
   });
 });
@@ -180,34 +230,4 @@ image.addEventListener('click', (event) => {
   const y = event.offsetY / image.height;
   setZoom(!frame.classList.contains('large'));
   frame.scrollTo(x * image.width - frame.clientWidth / 2, y * image.height - frame.clientHeight / 2);
-});
-
-// Clipboard API on secure origins, selection fallback for local HTTP and file previews.
-async function copyCode(code) {
-  try {
-    await navigator.clipboard.writeText(code.textContent);
-  } catch {
-    const selection = window.getSelection();
-    selection.selectAllChildren(code);
-    if (!document.execCommand('copy')) return false;
-    selection.removeAllRanges();
-  }
-  return true;
-}
-const template = document.querySelector('#copy-button');
-document.querySelectorAll('.code').forEach((block) => {
-  const button = template.content.firstElementChild.cloneNode(true);
-  const status = button.querySelector('span');
-  let timer;
-  button.addEventListener('click', async () => {
-    const ok = await copyCode(block.querySelector('code')).catch(() => false);
-    status.textContent = ok ? '已复制' : '请手动复制';
-    button.classList.toggle('success', ok);
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      status.textContent = '';
-      button.classList.remove('success');
-    }, 1800);
-  });
-  block.append(button);
 });

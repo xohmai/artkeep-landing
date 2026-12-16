@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- Generated from docs/reference.md by tools/build-docs.mjs -->
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CLI 与 MCP 速查 · Artkeep 文档</title>
+  <meta name="theme-color" content="#0e0d0b">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <script>
+    // 在加载样式之前恢复用户选择，首次访问始终使用深色。
+    try {
+      if (localStorage.getItem('artkeep-theme') === 'light') {
+        document.documentElement.dataset.theme = 'light';
+        document.querySelector('meta[name="theme-color"]').content = '#f3efe6';
+        document.querySelector('link[rel="icon"]').href = '../assets/favicon-light.svg';
+      }
+    } catch { /* 禁用本地存储时仍可在当前页切换主题。 */ }
+  </script>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+  <noscript><style>#theme-toggle, #contents-toggle { display:none } @media (max-width:880px) { .docs-layout .docs-sidebar { display:block; position:static; height:auto; border:0 } }</style></noscript>
+</head>
+<body>
+<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 32 32">
+    <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z"/>
+    <path d="M2.5 16 16 22.5 29.5 16M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+  </symbol>
+<symbol id="github" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.45-5.3 5.73.41.36.78 1.07.78 2.16l-.02 3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+  </symbol>
+<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
+<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
+<symbol id="i-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></symbol>
+<symbol id="i-file-search" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><circle cx="11.5" cy="14.5" r="2.5" /><path d="M13.3 16.3 15 18" /></symbol>
+<symbol id="i-panels-top-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></symbol>
+<symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+</svg>
+<a class="skip" href="#content">跳到正文</a>
+<header class="docs-header site-header">
+  <div class="docs-wrap nav-bar">
+    <a href="../" class="brand" aria-label="Artkeep 首页"><svg aria-hidden="true"><use href="#logo"/></svg>Artkeep</a>
+    <a class="docs-label" href="./">文档</a>
+    <nav class="nav-tools" aria-label="主导航">
+      <a class="home-link" href="../">返回官网</a>
+      <a href="cli.html" lang="en">English</a>
+      <a class="github" href="https://github.com/xohmai/artkeep" aria-label="GitHub" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <button type="button" id="theme-toggle" aria-label="切换主题"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg></button>
+    </nav>
+  </div>
+  <button type="button" id="contents-toggle" aria-haspopup="dialog" aria-controls="contents-drawer" aria-expanded="false"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg>目录<span>CLI 与 MCP 速查</span></button>
+</header>
+<div class="docs-wrap docs-layout">
+  <aside class="docs-sidebar">
+    <nav id="docs-nav" aria-label="文档导航">
+      <div class="docs-pages">
+        <a href="./"><svg aria-hidden="true" class="icon"><use href="#i-file-text"/></svg>使用指南</a>
+        <a href="reference.html" aria-current="page"><svg aria-hidden="true" class="icon"><use href="#i-file-code-2"/></svg>CLI 与 MCP 速查</a>
+        <a href="skill.html"><svg aria-hidden="true" class="icon"><use href="#i-file-search"/></svg>Agent Skill</a>
+        <a href="operations.html"><svg aria-hidden="true" class="icon"><use href="#i-panels-top-left"/></svg>部署与运维</a>
+      </div>
+      <p>本页目录</p>
+      <div class="docs-toc">
+        <a href="#overview" aria-current="location">概览</a>
+        <a href="#接入方式选型">接入方式选型</a>
+        <a href="#登录与验证">登录与验证</a>
+        <a href="#cli">CLI</a>
+        <a href="#核心命令" class="subsection">核心命令</a>
+        <a href="#接口文档评审">接口文档评审</a>
+        <a href="#mcp">MCP</a>
+        <a href="#九个工具" class="subsection">九个工具</a>
+        <a href="#python">Python</a>
+      </div>
+    </nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <article class="docs-body">
+      <header class="docs-hero">
+        <h1 id="overview" tabindex="-1">CLI 与 MCP 速查</h1>
+        <p class="docs-lead">命令行、本地 MCP 工具与无 Node.js Python 脚本高密度速查。</p>
+      </header>
+      
+<p>CLI 与本地 MCP 共用 <code>artkeep</code> 包，要求 <strong>Node.js ≥ 22.12.0</strong>（<code>comment</code>、<code>--baseline</code> 与 <code>get --json</code> 评论字段自 v0.2.1 起支持）。</p>
+<h2 id="接入方式选型" tabindex="-1">接入方式选型<a href="#接入方式选型" class="permalink" aria-label="定位到接入方式选型">#</a></h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>方式</th><th>适用场景</th><th>凭证来源</th><th>详情最新版本号字段</th></tr></thead><tbody><tr><td><strong>CLI</strong></td><td>终端开发、CI 脚本、Coding Agent</td><td><code>artkeep login</code>（<code>~/.artkeep</code>）或环境变量</td><td><code>Math.max(...versions.map(v =&gt; v.number))</code></td></tr><tr><td><strong>MCP</strong></td><td>支持本地 stdio 的桌面/IDE Agent</td><td>复用 CLI 凭证或客户端环境变量</td><td>顶层 <code>version</code></td></tr><tr><td><strong>Python</strong></td><td>无 Node.js 环境（Python 3.8+）</td><td>环境变量 <code>ARTKEEP_SERVER</code> / <code>ARTKEEP_TOKEN</code></td><td>顶层 <code>version</code></td></tr></tbody></table></div>
+<h2 id="登录与验证" tabindex="-1">登录与验证<a href="#登录与验证" class="permalink" aria-label="定位到登录与验证">#</a></h2>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">npm</span> install <span class="hl-flag">-g</span> <span class="hl-kw">artkeep</span>
+<span class="hl-kw">artkeep</span> login <span class="hl-flag">--server</span> http://localhost:8787   <span class="hl-com"># 远程部署替换为实际地址</span>
+<span class="hl-kw">artkeep</span> whoami
+<span class="hl-kw">artkeep</span> list <span class="hl-flag">--limit</span> 3 <span class="hl-flag">--json</span></code></pre></div>
+<p>凭证优先级：<code>--server</code> / <code>--token</code> &gt; 环境变量 <code>ARTKEEP_SERVER</code> / <code>ARTKEEP_TOKEN</code> &gt; <code>--config</code> / <code>ARTKEEP_CONFIG</code> / <code>~/.artkeep</code>（权限 <code>0600</code>）。远程无浏览器环境可设 <code>ARTKEEP_NO_BROWSER=1</code>。</p>
+<aside class="callout callout-tip"><p class="callout-title">提示</p><p>自动化场景建议在「管理后台 → API 密钥」按需签发最小权限密钥（<code>read</code> / <code>publish</code> / <code>comment</code>）并由密钥管理工具注入，切勿明文写入仓库或对话。</p></aside>
+<h2 id="cli" tabindex="-1">CLI<a href="#cli" class="permalink" aria-label="定位到CLI">#</a></h2>
+<p>所有业务命令均支持 <code>--json</code> 机器可读输出（<code>artkeep mcp</code> 除外），参数详情可随时运行 <code>artkeep &lt;子命令&gt; --help</code>。</p>
+<h3 id="核心命令" tabindex="-1">核心命令<a href="#核心命令" class="permalink" aria-label="定位到核心命令">#</a></h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>命令</th><th>说明</th></tr></thead><tbody><tr><td><code>artkeep publish PATH...</code></td><td>新建工件。单目录保留内部相对路径；支持 <code>--title</code>、<code>--description</code>、<code>--project</code>、<code>--tag</code>、<code>--main</code>、<code>--message</code>、<code>--private</code> / <code>--team</code>。</td></tr><tr><td><code>artkeep publish ID PATH... --baseline N</code></td><td>追加完整快照。协作更新务必传入刚读到的 <code>--baseline</code>。</td></tr><tr><td><code>artkeep list [筛选参数]</code></td><td>列表与检索。支持 <code>--q</code>、<code>--project</code>、<code>--tag</code>、<code>--kind</code>、<code>--visibility</code>、<code>--range</code>、<code>--sort</code>、<code>--limit</code>、<code>--offset</code>、<code>--all</code>（管理员）。</td></tr><tr><td><code>artkeep get ID [-v N] [--path P] [--out DIR]</code></td><td>查看详情、输出文本（≤ 5 MiB）或下载文件 / 整版快照到目录。</td></tr><tr><td><code>artkeep open ID [-v N] [--path P]</code></td><td>在浏览器打开指定版本或文件。</td></tr><tr><td><code>artkeep comment ID [TEXT] [-v N]</code></td><td>不传正文列出评论；传正文发表评论（默认针对最新版）。</td></tr><tr><td><code>artkeep visibility ID private|team</code></td><td>调整站内可见范围（仅创建者与管理员可用）。</td></tr><tr><td><code>artkeep share ID [--days N] [--passphrase] [--no-download]</code></td><td>创建免登录公开外链（有效期 1–3650 天，省略则永久）。</td></tr><tr><td><code>artkeep unshare ID [--share ID|URL]</code></td><td>撤回单条外链；省略 <code>--share</code> 撤回全部有效外链。</td></tr><tr><td><code>artkeep delete ID [--yes]</code></td><td>永久删除工件及全部版本、评论与外链（仅创建者与管理员）。</td></tr><tr><td><code>artkeep logout</code></td><td>删除本机凭证文件（服务端密钥需在后台吊销）。</td></tr></tbody></table></div>
+<aside class="callout callout-note"><p class="callout-title">说明</p><p>目录扫描默认跳过符号链接、<code>.git</code>、<code>node_modules</code> 与 <code>.env</code> / <code>.env.local</code> 等敏感文件（保留 <code>.env.example</code> 等模板）；显式指定文件路径时不过滤。</p></aside>
+<h2 id="接口文档评审" tabindex="-1">接口文档评审<a href="#接口文档评审" class="permalink" aria-label="定位到接口文档评审">#</a></h2>
+<p>以下命令在当前实例跑通「发布 v1 → 留言 → 读取基线 → 追加 v2」完整闭环：</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-com"># 1. 准备示例目录（也可直接下载 projects-api.zip 解压）</span>
+<span class="hl-kw">mkdir</span> <span class="hl-flag">-p</span> projects-api/examples
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;# 项目列表 API&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> <span class="hl-str">&#x27;`GET /v1/projects`&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> \
+  <span class="hl-str">&#x27;将响应中的 `next_cursor` 作为下一次请求的 `cursor`。&#x27;</span> &gt; projects-api/api.md
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;{&quot;items&quot;:[{&quot;id&quot;:&quot;p1&quot;}],&quot;next_cursor&quot;:&quot;p1&quot;}&#x27;</span> &gt; projects-api/examples/first.json
+
+<span class="hl-com"># 2. 发布 v1、留言并读取最新基线</span>
+<span class="hl-kw">artkeep</span> publish projects-api/ <span class="hl-flag">--title</span> <span class="hl-str">&#x27;项目列表 API&#x27;</span> <span class="hl-flag">--main</span> api.md <span class="hl-flag">--private</span> <span class="hl-flag">--json</span> &gt; v1.json
+id=$(node <span class="hl-flag">-p</span> <span class="hl-str">&#x27;require(&quot;./v1.json&quot;).id&#x27;</span>)
+<span class="hl-kw">artkeep</span> comment <span class="hl-str">&quot;$id&quot;</span> <span class="hl-str">&#x27;末页 next_cursor 为 null 请写明并补充示例。&#x27;</span> <span class="hl-flag">-v</span> 1
+<span class="hl-kw">artkeep</span> get <span class="hl-str">&quot;$id&quot;</span> <span class="hl-flag">--json</span> &gt; review.json
+base=$(node <span class="hl-flag">-p</span> <span class="hl-str">&#x27;Math.max(...require(&quot;./review.json&quot;).versions.map(v =&gt; v.number))&#x27;</span>)
+
+<span class="hl-com"># 3. 保留原文件，补齐内容后带基线发布 v2</span>
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;\n%s\n&#x27;</span> <span class="hl-str">&#x27;当 `next_cursor` 为 `null` 时，已到最后一页，客户端停止请求。&#x27;</span> &gt;&gt; projects-api/api.md
+<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;{&quot;items&quot;:[{&quot;id&quot;:&quot;p2&quot;}],&quot;next_cursor&quot;:null}&#x27;</span> &gt; projects-api/examples/last.json
+<span class="hl-kw">artkeep</span> publish <span class="hl-str">&quot;$id&quot;</span> projects-api/ <span class="hl-flag">--baseline</span> <span class="hl-str">&quot;$base&quot;</span> <span class="hl-flag">--message</span> <span class="hl-str">&#x27;补充末页判断和响应示例&#x27;</span> <span class="hl-flag">--json</span></code></pre></div>
+<aside class="callout callout-warning"><p class="callout-title">注意</p><p><strong>完整快照 + 基线防覆盖</strong>：若 <code>--baseline</code> 冲突，请执行 <code>artkeep get &quot;$id&quot; --out ./latest</code> 拉取最新整版，结合评论合并改动后再提交；切勿仅调高基线号强推旧稿。</p></aside>
+<h2 id="mcp" tabindex="-1">MCP<a href="#mcp" class="permalink" aria-label="定位到MCP">#</a></h2>
+<p>先以同一系统账号完成 <code>artkeep login</code>，再将以下配置添加到支持本地 stdio 的客户端并重启：</p>
+<div class="code"><div class="code-label">JSON</div><pre tabindex="0"><code class="language-json">{
+  <span class="hl-key">&quot;mcpServers&quot;</span>: {
+    <span class="hl-key">&quot;artkeep&quot;</span>: {
+      <span class="hl-key">&quot;command&quot;</span>: <span class="hl-str">&quot;artkeep&quot;</span>,
+      <span class="hl-key">&quot;args&quot;</span>: [<span class="hl-str">&quot;mcp&quot;</span>],
+      <span class="hl-key">&quot;env&quot;</span>: { <span class="hl-key">&quot;ARTKEEP_MCP_ROOT&quot;</span>: <span class="hl-str">&quot;/absolute/path/to/workspace&quot;</span> }
+    }
+  }
+}</code></pre></div>
+<p>服务默认仅允许读取启动目录内文件；设置 <code>ARTKEEP_MCP_ROOT</code> 后相对路径按该目录解析（推荐始终传绝对路径）。配置完毕后让 Agent 调用 <code>list_artifacts</code>（<code>{&quot;limit&quot;:3}</code>）完成只读验证。</p>
+<h3 id="九个工具" tabindex="-1">九个工具<a href="#九个工具" class="permalink" aria-label="定位到九个工具">#</a></h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>工具</th><th>核心参数与用途</th></tr></thead><tbody><tr><td><code>publish_artifact</code></td><td><code>path</code>（可选 <code>artifactId</code>、<code>baseline</code>、<code>title</code>、<code>mainPath</code>、<code>message</code>、<code>visibility</code>、<code>project</code>、<code>tags</code>）— 新建或带基线追加完整快照。</td></tr><tr><td><code>list_artifacts</code></td><td>（可选 <code>q</code>、<code>tag</code>、<code>project</code>、<code>visibility</code>、<code>includeAll</code>、<code>limit</code>、<code>offset</code>）— 检索工件。</td></tr><tr><td><code>read_artifact</code></td><td><code>id</code>（可选 <code>version</code>、<code>path</code>）— 读详情/评论，或读单文件文本（≤ 256 KiB，超限标记 <code>truncated: true</code>）。</td></tr><tr><td><code>open_artifact</code></td><td><code>id</code>（可选 <code>version</code>、<code>path</code>）— 尝试在浏览器打开并返回 URL。</td></tr><tr><td><code>comment_list</code></td><td><code>id</code> — 正序列出评论并返回 <code>latestVersion</code>。</td></tr><tr><td><code>comment_create</code></td><td><code>id</code>、<code>body</code>（可选 <code>versionNumber</code>）— 发表评论（带 Agent 标记）。</td></tr><tr><td><code>set_artifact_visibility</code></td><td><code>id</code>、<code>visibility</code>（<code>private</code> / <code>team</code>）— 调整站内范围。</td></tr><tr><td><code>share_artifact</code></td><td><code>id</code>（可选 <code>expiresDays</code>、<code>passphrase</code>、<code>allowDownload</code>、<code>stop</code>、<code>shareId</code>）— 创建或撤回公开外链。</td></tr><tr><td><code>delete_artifact</code></td><td><code>id</code>、<code>confirm: true</code> — 永久删除工件。</td></tr></tbody></table></div>
+<h2 id="python" tabindex="-1">Python<a href="#python" class="permalink" aria-label="定位到Python">#</a></h2>
+<p>无 Node.js 环境时直接使用 <a href="https://github.com/xohmai/artkeep/tree/main/skills/artkeep/">Skill 目录</a> 内的零依赖脚本（Python 3.8+），默认输出 JSON：</p>
+<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">export</span> ARTKEEP_SERVER=<span class="hl-str">&quot;https://artkeep.example.com&quot;</span>
+<span class="hl-kw">export</span> ARTKEEP_TOKEN=<span class="hl-str">&quot;&lt;API密钥&gt;&quot;</span>
+
+<span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py whoami
+<span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py list <span class="hl-flag">--limit</span> 3</code></pre></div>
+<p>支持子命令：<code>login</code>、<code>whoami</code>、<code>publish</code>、<code>list</code>、<code>get</code>、<code>comment</code>、<code>visibility</code>、<code>share</code>、<code>unshare</code>、<code>delete</code>（口令需显式传值，删除需传 <code>--yes</code>）。</p>
+    </article>
+    <nav class="docs-pager" aria-label="文档翻页">
+      <a rel="prev" href="./"><svg aria-hidden="true" class="icon"><use href="#i-arrow-left"/></svg>使用指南</a>
+      <a rel="next" href="skill.html">Agent Skill<svg aria-hidden="true" class="icon"><use href="#i-arrow-right"/></svg></a>
+    </nav>
+    <div class="docs-meta">
+      <a href="https://github.com/xohmai/artkeep/blob/main/docs/reference.md" target="_blank" rel="noopener">在 GitHub 查看原文<svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
+      <a href="#overview">回到顶部<svg aria-hidden="true" class="icon"><use href="#i-arrow-up"/></svg></a>
+    </div>
+  </main>
+</div>
+<dialog id="contents-drawer" aria-labelledby="drawer-label">
+  <div class="drawer-bar"><strong id="drawer-label">文档目录</strong><button type="button" autofocus aria-label="关闭目录"><svg aria-hidden="true" class="icon"><use href="#i-x"/></svg></button></div>
+</dialog>
+<template id="copy-button">
+  <button type="button" class="copy" aria-label="复制代码"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span role="status"></span></button>
+</template>
+</body>
+</html>

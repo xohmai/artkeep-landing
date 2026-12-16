@@ -1,0 +1,18 @@
+{
+  "items": [
+    {
+      "id": "prj_91a8",
+      "name": "checkout-gateway",
+      "status": "active",
+      "updated_at": "2026-12-16T06:20:00Z"
+    },
+    {
+      "id": "prj_84c2",
+      "name": "billing-worker",
+      "status": "active",
+      "updated_at": "2026-12-15T18:45:00Z"
+    }
+  ],
+  "next_cursor": "cur_01JFM9A2X8",
+  "request_id": "req_7c4f92a1"
+}
