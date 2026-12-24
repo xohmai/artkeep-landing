@@ -1,172 +1,993 @@
 <!doctype html>
-<!-- Generated from README.md by tools/build-docs.mjs -->
-<html lang="zh-CN" data-theme="dark">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>使用指南 · Artkeep 文档</title>
-  <meta name="theme-color" content="#0e0d0b">
-  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <script>
-    // 在加载样式之前恢复用户选择，首次访问始终使用深色。
-    try {
-      if (localStorage.getItem('artkeep-theme') === 'light') {
-        document.documentElement.dataset.theme = 'light';
-        document.querySelector('meta[name="theme-color"]').content = '#f3efe6';
-        document.querySelector('link[rel="icon"]').href = '../assets/favicon-light.svg';
-      }
-    } catch { /* 禁用本地存储时仍可在当前页切换主题。 */ }
-  </script>
-  <link rel="stylesheet" href="../styles.css">
-  <link rel="stylesheet" href="docs.css">
-  <script src="../site.js" defer></script>
-  <script src="docs.js" defer></script>
-  <noscript><style>#theme-toggle, #contents-toggle { display:none } @media (max-width:880px) { .docs-layout .docs-sidebar { display:block; position:static; height:auto; border:0 } }</style></noscript>
-</head>
-<body>
-<svg width="0" height="0" class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="logo" viewBox="0 0 32 32">
-    <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z"/>
-    <path d="M2.5 16 16 22.5 29.5 16M2.5 21.5 16 28 29.5 21.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
-  </symbol>
-<symbol id="github" viewBox="0 0 24 24">
-    <path fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.45-5.3 5.73.41.36.78 1.07.78 2.16l-.02 3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
-  </symbol>
-<symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /><path d="M7 17 17 7" /></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
-<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></symbol>
-<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></symbol>
-<symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></symbol>
-<symbol id="i-file-code-2" viewBox="0 0 24 24"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m5 16-3 3 3 3" /><path d="m9 22 3-3-3-3" /></symbol>
-<symbol id="i-file-search" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><circle cx="11.5" cy="14.5" r="2.5" /><path d="M13.3 16.3 15 18" /></symbol>
-<symbol id="i-panels-top-left" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M9 21V9" /></symbol>
-<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
-<symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
-</svg>
-<a class="skip" href="#content">跳到正文</a>
-<header class="docs-header site-header">
-  <div class="docs-wrap nav-bar">
-    <a href="../" class="brand" aria-label="Artkeep 首页"><svg aria-hidden="true"><use href="#logo"/></svg>Artkeep</a>
-    <a class="docs-label" href="./">文档</a>
-    <nav class="nav-tools" aria-label="主导航">
-      <a class="home-link" href="../">返回官网</a>
-      <a href="en.html" lang="en">English</a>
-      <a class="github" href="https://github.com/xohmai/artkeep" aria-label="GitHub" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#github"/></svg><span>GitHub</span><svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
-      <button type="button" id="theme-toggle" aria-label="切换主题"><svg aria-hidden="true" class="icon"><use href="#i-sun"/></svg><svg aria-hidden="true" class="icon"><use href="#i-moon"/></svg></button>
-    </nav>
-  </div>
-  <button type="button" id="contents-toggle" aria-haspopup="dialog" aria-controls="contents-drawer" aria-expanded="false"><svg aria-hidden="true" class="icon"><use href="#i-menu"/></svg>目录<span>使用指南</span></button>
-</header>
-<div class="docs-wrap docs-layout">
-  <aside class="docs-sidebar">
-    <nav id="docs-nav" aria-label="文档导航">
-      <div class="docs-pages">
-        <a href="./" aria-current="page"><svg aria-hidden="true" class="icon"><use href="#i-file-text"/></svg>使用指南</a>
-        <a href="reference.html"><svg aria-hidden="true" class="icon"><use href="#i-file-code-2"/></svg>CLI 与 MCP 速查</a>
-        <a href="skill.html"><svg aria-hidden="true" class="icon"><use href="#i-file-search"/></svg>Agent Skill</a>
-        <a href="operations.html"><svg aria-hidden="true" class="icon"><use href="#i-panels-top-left"/></svg>部署与运维</a>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e0d0b" />
+    <title>使用文档 · Artkeep</title>
+    <meta name="description" content="Artkeep 自托管部署、文件上传与预览、Agent 接入、CLI、MCP 和团队使用指南。" />
+    <link rel="icon" href="../assets/favicon.svg" />
+    <script>
+      try {
+        if (localStorage.getItem("artkeep-theme") === "light") document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="../styles.css" />
+    <link rel="stylesheet" href="docs.css" />
+    <script type="module" src="../site.mjs"></script>
+  </head>
+  <body class="page">
+    <header class="frame header">
+      <a class="logo" href="../"
+        ><svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3.5 29.5 10 16 16.5 2.5 10Z" fill="var(--copper-300)"></path>
+          <path
+            d="M2.5 16 16 22.5 29.5 16"
+            fill="none"
+            stroke="var(--brand-stroke)"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            opacity=".72"
+          ></path>
+          <path
+            d="M2.5 21.5 16 28 29.5 21.5"
+            fill="none"
+            stroke="var(--brand-stroke)"
+            stroke-width="2"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+            opacity=".36"
+          ></path></svg
+        >Artkeep</a
+      >
+      <nav id="navigation" aria-label="主导航">
+        <a href="../#workflow">使用场景</a><a href="../#faq">常见问题</a><a href="#agent">接入 AI</a
+        ><a href="#start">使用文档</a>
+      </nav>
+      <div class="utilities">
+        <a
+          href="https://github.com/xohmai/artkeep"
+          aria-label="GitHub"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="github"
+          ><svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.35-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.72 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.32 3.19 1.19a11 11 0 0 1 5.81 0c2.21-1.51 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07a4.5 4.5 0 0 1 1.19 3.12c0 4.46-2.72 5.45-5.3 5.73.41.36.78 1.07.78 2.16l-.02 3.17c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"
+            ></path></svg
+          ><span>GitHub</span></a
+        ><button class="theme" aria-label="切换主题">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-sun"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path></svg
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-moon"
+            aria-hidden="true"
+          >
+            <path
+              d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+            ></path>
+          </svg></button
+        ><a class="enter" href="#deploy">部署 Artkeep</a
+        ><button class="menu" aria-label="导航菜单" aria-expanded="false" aria-controls="navigation">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-menu"
+            aria-hidden="true"
+          >
+            <path d="M4 5h16"></path>
+            <path d="M4 12h16"></path>
+            <path d="M4 19h16"></path>
+          </svg>
+        </button>
       </div>
-      <p>本页目录</p>
-      <div class="docs-toc">
-        <a href="#overview" aria-current="location">概览</a>
-        <a href="#快速开始">快速开始</a>
-        <a href="#发布第一份工件">发布第一份工件</a>
-        <a href="#接入-agent">接入 Agent</a>
-        <a href="#cli-与-skill推荐" class="subsection">CLI 与 Skill（推荐）</a>
-        <a href="#无-nodejs-环境" class="subsection">无 Node.js 环境</a>
-        <a href="#本地-mcp-客户端" class="subsection">本地 MCP 客户端</a>
-        <a href="#权限与分享">权限与分享</a>
-        <a href="#源码开发">源码开发</a>
-        <a href="#许可证">许可证</a>
+    </header>
+    <main class="frame layout">
+      <nav class="sidebar" aria-label="文档目录">
+        <label
+          ><svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-search"
+            aria-hidden="true"
+          >
+            <path d="m21 21-4.34-4.34"></path>
+            <circle cx="11" cy="11" r="8"></circle></svg
+          ><input type="search" aria-label="搜索文档主题" placeholder="搜索文档主题"
+        /></label>
+        <section>
+          <h2>使用指南</h2>
+          <a href="#start" data-terms="使用指南 上传 目录 工件 入门 注册 保存第一份文件">快速开始</a
+          ><a
+            href="#orders"
+            data-terms="使用指南 订单 批量导出 下载 示例 评审 确认 版本 开发 协作 AI Agent 从一份需求，到一次交付"
+            >需求交付案例</a
+          ><a href="#files" data-terms="使用指南 下载 ID 链接 格式 网页 Word Excel PDF HTML 换台电脑，继续用原文件"
+            >预览与取回</a
+          >
+        </section>
+        <section>
+          <h2>AI 接入</h2>
+          <a href="#agent" data-terms="AI 接入 自动 Agent Claude Code Codex Cursor 授权 把这句话发给 AI">一句话接入 AI</a
+          ><a href="#cli" data-terms="AI 接入 终端 Node.js 登录 下载 发布 安装 Python 用命令行处理工件">CLI 与 Skill</a
+          ><a href="#mcp" data-terms="AI 接入 stdio IDE 工具 在桌面客户端接入 MCP">MCP 配置</a>
+        </section>
+        <section>
+          <h2>团队协作</h2>
+          <a href="#share" data-terms="团队协作 私密 公开 口令 分享 下载 免登录 谁能打开这份文件？">访问权限与外链</a
+          ><a href="#history" data-terms="团队协作 历史 基线 评审 追加 更新 更新内容，保留原链接">评论与版本</a>
+        </section>
+        <section>
+          <h2>管理与运维</h2>
+          <a href="#deploy" data-terms="管理与运维 自托管 管理员 服务器 安装 注册 用 Docker 启动 Artkeep">部署自己的站点</a
+          ><a href="#admin" data-terms="管理与运维 恢复 密钥 权限 审计 账号 升级 管理成员与站点数据">管理与备份</a>
+        </section>
+        <p hidden="" role="status">没找到相关主题，请换个关键词。</p>
+      </nav>
+      <select aria-label="选择文档主题" class="select">
+        <option value="start">使用指南 · 快速开始</option>
+        <option value="orders">使用指南 · 需求交付案例</option>
+        <option value="files">使用指南 · 预览与取回</option>
+        <option value="agent">AI 接入 · 一句话接入 AI</option>
+        <option value="cli">AI 接入 · CLI 与 Skill</option>
+        <option value="mcp">AI 接入 · MCP 配置</option>
+        <option value="share">团队协作 · 访问权限与外链</option>
+        <option value="history">团队协作 · 评论与版本</option>
+        <option value="deploy">管理与运维 · 部署自己的站点</option>
+        <option value="admin">管理与运维 · 管理与备份</option>
+      </select>
+      <div class="articles">
+        <article id="start" class="article">
+          <div class="breadcrumb">使用指南<span>快速开始</span></div>
+          <h1>保存第一份文件</h1>
+          <p>Artkeep 由个人或团队自行部署。保存文件前，先确认你要使用的站点。</p>
+          <div class="paths">
+            <section>
+              <h2>已有站点</h2>
+              <p>登录自己的 Artkeep 站点。使用团队站点时，向管理员索取网址和账号。</p>
+              <a href="#upload">查看上传步骤</a>
+            </section>
+            <section>
+              <h2>还没有站点</h2>
+              <p>用 Docker 在自己的电脑或服务器上部署，创建首个管理员账号。</p>
+              <a href="#deploy">部署 Artkeep</a>
+            </section>
+          </div>
+          <div class="startLinks"><a href="#orders">查看使用案例</a></div>
+          <h2 id="upload">在自己的站点上传</h2>
+          <div class="example">
+            <ol>
+              <li>
+                <strong>选择文件或目录</strong
+                >登录自己的站点，点击右上角的<b>上传</b>。拖入整个目录时，选一个主文件作为默认预览。
+              </li>
+              <li><strong>发布为一份工件</strong>发布前确认可见范围。自己使用时选<b>仅自己可见</b>，无需开启团队共享。</li>
+              <li><strong>保存固定链接或 ID</strong>换电脑后登录同一站点，打开链接或搜索 ID。普通链接始终打开最新版。</li>
+            </ol>
+            <aside aria-label="示例工件">
+              <div>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-folder-open"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"
+                  ></path>
+                </svg>
+                订单批量导出需求 <small>v1</small>
+              </div>
+              <p>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-file-text"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+                  ></path>
+                  <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+                  <path d="M10 9H8"></path>
+                  <path d="M16 13H8"></path>
+                  <path d="M16 17H8"></path></svg
+                >需求文档.md <small>主文件</small>
+              </p>
+              <p>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-table-2"
+                  aria-hidden="true"
+                >
+                  <path d="M3 9h18"></path>
+                  <path d="M9 3v18"></path>
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect></svg
+                >导出字段.xlsx
+              </p>
+              <p>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-panels-top-left lucide-layout"
+                  aria-hidden="true"
+                >
+                  <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                  <path d="M3 9h18"></path>
+                  <path d="M9 21V9"></path></svg
+                >页面原型.html
+              </p>
+              <code
+                ><svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="lucide lucide-link-horizontal lucide-link-2"
+                  aria-hidden="true"
+                >
+                  <path d="M9 17H7A5 5 0 0 1 7 7h2"></path>
+                  <path d="M15 7h2a5 5 0 1 1 0 10h-2"></path>
+                  <line x1="8" x2="16" y1="12" y2="12"></line>
+                </svg>
+                /a/<b>78szmc</b></code
+              ><small>示例 ID · 78szmc</small>
+            </aside>
+          </div>
+          <a
+            class="preview"
+            href="../assets/upload-dark.webp"
+            data-image="../assets/upload"
+            aria-label="放大查看上传页面截图"
+            ><picture
+              ><source media="(max-width:600px)" srcset="../assets/upload-mobile-dark.webp" width="410" height="775" />
+              <img
+                src="../assets/upload-dark.webp"
+                alt="Artkeep 上传页面，可以选择文件、文件夹或拖入目录。"
+                width="1280"
+                height="800"
+                loading="lazy" /></picture
+            ><span
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-maximize-2"
+                aria-hidden="true"
+              >
+                <path d="M15 3h6v6"></path>
+                <path d="m21 3-7 7"></path>
+                <path d="m3 21 7-7"></path>
+                <path d="M9 21H3v-6"></path></svg></span></a
+          ><a href="#agent" class="nextAction"
+            ><span><strong>想让 AI 继续处理文件？</strong>一句话接入，之后给它链接或 ID 即可。</span></a
+          >
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#orders" rel="next"><span>下一篇</span>需求交付案例</a>
+          </nav>
+        </article>
+        <article id="orders" class="article">
+          <div class="breadcrumb">使用指南<span>需求交付案例</span></div>
+          <h1>从一份需求，到一次交付</h1>
+          <p>
+            用订单批量导出的需求走一遍评审、开发和验收。示例包包含两版需求、可操作的 HTML 原型、字段表和一份独立的交付材料。
+          </p>
+          <a class="download" href="../examples/order-export/order-export.zip" download=""
+            ><svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="lucide lucide-download"
+              aria-hidden="true"
+            >
+              <path d="M12 15V3"></path>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <path d="m7 10 5 5 5-5"></path></svg
+            >下载案例文件</a
+          >
+          <p class="caseNote">
+            解压后按步骤分别上传目录。截图中的 78szmc 和 vzvjwe 是示例 ID，实际操作时请换成你自己站点生成的 ID。
+          </p>
+          <h2>1. 让 AI 整理并发布需求</h2>
+          <p>
+            让<a href="#agent">已接入的 AI</a> 生成需求文档、原型和字段表，或直接上传示例的 <code>v1</code> 目录。将
+            <code>需求文档.md</code> 设为主文件，打开工件后可以切换预览原型和 Excel。
+          </p>
+          <blockquote>
+            请整理订单批量导出需求，写清权限和验收标准。把文档、HTML 原型和 Excel 字段表一起发布到 Artkeep，设为私密。
+          </blockquote>
+          <p>
+            检查内容后，在分享面板开启团队访问，把普通工件链接发给负责人。团队开放后所有登录成员都能访问。需要在页面评论的同事应登录同一个
+            Artkeep 站点。
+          </p>
+          <h2>2. 负责人留言，按版本确认</h2>
+          <p>
+            负责人在 v1 留言，要求单次导出最多 10,000 条。让 AI
+            读取最新版和评论，修改需求和原型，再以刚读到的版本号为基线追加完整目录。使用示例时，直接在原工件追加
+            <code>v2</code> 目录即可。
+          </p>
+          <p>
+            负责人打开原链接，在页面原型中切换筛选范围。10,000 条可以提交，10,001 条时按钮禁用，并提示超出 1 条。复核后，在
+            v2 发表评论确认开发版本。
+          </p>
+          <a
+            class="preview"
+            href="../examples/order-export/review-dark.webp"
+            data-image="../examples/order-export/review"
+            aria-label="放大查看团队确认截图"
+            ><picture
+              ><source
+                media="(max-width:600px)"
+                srcset="../examples/order-export/review-mobile-dark.webp"
+                width="410"
+                height="775" />
+              <img
+                src="../examples/order-export/review-dark.webp"
+                alt="负责人在 v1 提出导出上限，Agent 更新需求，负责人在 v2 评论中确认"
+                width="1280"
+                height="800"
+                loading="lazy" /></picture
+            ><span
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-maximize-2"
+                aria-hidden="true"
+              >
+                <path d="M15 3h6v6"></path>
+                <path d="m21 3-7 7"></path>
+                <path d="m3 21 7-7"></path>
+                <path d="M9 21H3v-6"></path></svg></span
+          ></a>
+          <h2>3. 让另一个 AI 按 v2 开发</h2>
+          <p>
+            开发人员在项目目录里打开另一个 AI，使用有权访问需求的账号。把工件
+            ID、确认版本和验收要求一起交给它。固定链接默认显示最新版，指定 v2 可以避免后来追加的版本影响本次开发。
+          </p>
+          <blockquote>
+            读取 78szmc 的 v2 和评审意见，按字段表实现导出。验证 10,000 条能提交，10,001 条时提示缩小筛选范围。
+          </blockquote>
+          <p>使用 CLI 时，先核对 v2 的评论，再将同一版完整下载到新目录。在开始实现前，确认这条评论确实来自负责人。</p>
+          <div class="code">
+            <pre><code>artkeep comment 78szmc -v 2
+artkeep get 78szmc -v 2 --out ./orders-v2</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>4. 新建交付工件，交给测试人员</h2>
+          <p>
+            开发完成后，将实现说明、接口文档、测试报告和页面截图整理成独立目录。示例中的
+            <code>delivery</code> 已备好这些材料。发布前把文档里的示例来源改为实际需求 ID 和版本号。
+          </p>
+          <div class="code">
+            <pre><code>artkeep publish ./delivery --title &quot;订单批量导出交付&quot; --main 测试报告.html --description &quot;需求来源 78szmc v2&quot; --private</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <p>确认可见范围后，按需向团队开放交付工件，再把需求和交付的 ID、版本号一起发给测试人员。</p>
+          <blockquote>
+            对照需求 78szmc 的 v2 和交付工件 vzvjwe 的 v1，列出已验证的规则，以及还需要在业务系统中测试的部分。
+          </blockquote>
+          <a
+            class="preview"
+            href="../examples/order-export/delivery-dark.webp"
+            data-image="../examples/order-export/delivery"
+            aria-label="放大查看交付成果截图"
+            ><picture
+              ><source
+                media="(max-width:600px)"
+                srcset="../examples/order-export/delivery-mobile-dark.webp"
+                width="410"
+                height="775" />
+              <img
+                src="../examples/order-export/delivery-dark.webp"
+                alt="独立交付工件的原型测试报告，标注需求来源 78szmc v2 和五项交互检查结果"
+                width="1280"
+                height="800"
+                loading="lazy" /></picture
+            ><span
+              ><svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-maximize-2"
+                aria-hidden="true"
+              >
+                <path d="M15 3h6v6"></path>
+                <path d="m21 3-7 7"></path>
+                <path d="m3 21 7-7"></path>
+                <path d="M9 21H3v-6"></path></svg></span
+          ></a>
+          <p class="caseNote">报告中的五项检查针对示例原型。实际导出文件、服务端权限和接口仍需在业务系统中验证。</p>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#start" rel="prev"><span>上一篇</span>快速开始</a
+            ><a href="#files" rel="next"><span>下一篇</span>预览与取回</a>
+          </nav>
+        </article>
+        <article id="files" class="article">
+          <div class="breadcrumb">使用指南<span>预览与取回</span></div>
+          <h1>换台电脑，继续用原文件</h1>
+          <p>先登录保存文件时的站点。个人电脑上的 localhost 只指当前电脑，跨设备使用时请打开服务器的可访问地址。</p>
+          <h2>找到那份工件</h2>
+          <p>
+            打开普通链接，或在工件库搜索标题、标签或工件 ID。以 <code>/a/78szmc</code> 为例，最后的 <code>78szmc</code> 就是
+            ID。只有具备权限的账号才能查看。
+          </p>
+          <h2>直接在浏览器里看</h2>
+          <p>
+            点击文件列表，切换 Markdown、代码、JSON、PDF、Word、Excel、CSV、图片或音视频。多文件 HTML
+            在沙箱中运行，上传时应保留相对路径。演示文稿和加密 PDF 请下载原件查看。
+          </p>
+          <h2>把原件取回本地</h2>
+          <p>
+            在详情页选择版本，下载需要的文件或整个目录。也可以请<a href="#agent">已接入的 Agent</a>
+            读取工件，把整版文件下载到一个新目录。
+          </p>
+          <blockquote>
+            示例指令　把工件 78szmc 的最新版下载到项目里的 orders 目录，保留文件结构。如果目录已存在，先问我。
+          </blockquote>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#orders" rel="prev"><span>上一篇</span>需求交付案例</a
+            ><a href="#agent" rel="next"><span>下一篇</span>一句话接入 AI</a>
+          </nav>
+        </article>
+        <article id="agent" class="article">
+          <div class="breadcrumb">AI 接入<span>一句话接入 AI</span></div>
+          <h1>把这句话发给 AI</h1>
+          <p>
+            适用于能运行终端的 AI。需要 Node.js 22.12 或更高版本。还没有站点？<a href="#deploy">自己部署</a
+            >或联系团队管理员。
+          </p>
+          <div class="setupCard">
+            <div class="connection">
+              <label for="server-agent">Artkeep 站点地址 <span>选填</span></label
+              ><input
+                type="url"
+                autocomplete="off"
+                id="server-agent"
+                spellcheck="false"
+                aria-describedby="server-agent-hint"
+                placeholder="https://artkeep.example.com"
+              />
+              <p id="server-agent-hint" aria-live="polite">
+                使用你登录 Artkeep 的地址，或向管理员索取。留空时 AI 会先询问。
+              </p>
+              <div class="prompt">
+                <p>
+                  请按需安装 npm 包 artkeep，核对已有连接，如需登录则先向我确认 Artkeep 站点地址，再用 artkeep login
+                  --server 指定该地址，由我在浏览器授权后用 artkeep whoami 和 artkeep list --limit 1
+                  只读验证，仅返回站点和账号。
+                </p>
+                <button class="copy" aria-live="polite">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-copy"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg
+                  ><span>复制给 AI</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <h2>接下来会发生什么？</h2>
+          <ol>
+            <li>
+              <strong>AI 检查环境并准备 CLI</strong>AI 会先确认你要连接的站点。若未安装 artkeep，会尝试通过 npm 安装。
+            </li>
+            <li>
+              <strong>你在浏览器授权</strong>核对站点和登录码后再确认。CLI 已登录同一站点时可以跳过。不要把密码或密钥发给
+              AI。
+            </li>
+            <li>
+              <strong>AI 返回站点和账号</strong>即使库里还没有文件，也能验证读取权限。验证只读，授权后的 CLI
+              可按你的账号权限执行其他操作。
+            </li>
+          </ol>
+          <h2>试着读取一份工件</h2>
+          <blockquote>读取工件 78szmc，列出最新版的文件和用途，先不要修改。</blockquote>
+          <p>
+            把示例 ID 换成自己的。远程 AI 需要能访问服务器的地址，localhost 只指向运行 AI 的那台机器。桌面客户端也可使用
+            <a href="#mcp">MCP 配置</a>。
+          </p>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#files" rel="prev"><span>上一篇</span>预览与取回</a
+            ><a href="#cli" rel="next"><span>下一篇</span>CLI 与 Skill</a>
+          </nav>
+        </article>
+        <article id="cli" class="article">
+          <div class="breadcrumb">AI 接入<span>CLI 与 Skill</span></div>
+          <h1>用命令行处理工件</h1>
+          <p>需要 Node.js 22.12 或更高版本。在浏览器确认授权后，检查终端返回的站点和账号。</p>
+          <div class="setupCard">
+            <div class="connection">
+              <label for="server-cli">Artkeep 站点地址 <span>选填</span></label
+              ><input
+                type="url"
+                autocomplete="off"
+                id="server-cli"
+                spellcheck="false"
+                aria-describedby="server-cli-hint"
+                placeholder="https://artkeep.example.com"
+              />
+              <p id="server-cli-hint" aria-live="polite">
+                使用你登录 Artkeep 的地址，或向管理员索取。留空时终端会提示输入。
+              </p>
+              <p>安装与登录 · Bash / Zsh</p>
+              <div class="code">
+                <pre><code>npm install -g artkeep &amp;&amp;
+printf &#x27;Artkeep URL: &#x27; &amp;&amp; read -r server &amp;&amp; [ -n &quot;$server&quot; ] &amp;&amp;
+  artkeep login --server &quot;$server&quot; &amp;&amp;
+  artkeep whoami</code></pre>
+                <button class="copy" aria-label="复制登录命令" title="复制登录命令">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-copy"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <h2>为 Coding Agent 安装 Skill</h2>
+          <p>在项目目录执行，按提示选择要安装到的 Agent。Skill 提供发布、读取和追加版本的操作说明。</p>
+          <div class="code">
+            <pre><code>npx skills add xohmai/artkeep</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>查找并下载</h2>
+          <p>先列出最近的工件，再把示例 ID 换成自己的。下载目录应为空。</p>
+          <div class="code">
+            <pre><code>artkeep list --limit 3
+artkeep get 78szmc --out ./orders</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>私密发布</h2>
+          <p>先检查目录，排除密钥和无关文件。将路径换成要发布的目录。</p>
+          <div class="code">
+            <pre><code>artkeep publish ./orders --title &quot;订单批量导出需求&quot; --private</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <p>
+            没有 Node.js？可使用
+            <a href="https://github.com/xohmai/artkeep/tree/main/skills/artkeep">Skill 自带的 Python 脚本</a>，需要 Python
+            3.8+ 和管理员签发的 API 密钥。
+          </p>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#agent" rel="prev"><span>上一篇</span>一句话接入 AI</a
+            ><a href="#mcp" rel="next"><span>下一篇</span>MCP 配置</a>
+          </nav>
+        </article>
+        <article id="mcp" class="article">
+          <div class="breadcrumb">AI 接入<span>MCP 配置</span></div>
+          <h1>在桌面客户端接入 MCP</h1>
+          <p>适用于支持本地 stdio 的客户端。MCP 服务复用同一系统用户的 CLI 登录凭证。</p>
+          <h2>1. 安装并登录 CLI</h2>
+          <div class="setupCard">
+            <div class="connection">
+              <label for="server-mcp">Artkeep 站点地址 <span>选填</span></label
+              ><input
+                type="url"
+                autocomplete="off"
+                id="server-mcp"
+                spellcheck="false"
+                aria-describedby="server-mcp-hint"
+                placeholder="https://artkeep.example.com"
+              />
+              <p id="server-mcp-hint" aria-live="polite">
+                使用你登录 Artkeep 的地址，或向管理员索取。留空时终端会提示输入。
+              </p>
+              <p>安装与登录 · Bash / Zsh</p>
+              <div class="code">
+                <pre><code>npm install -g artkeep &amp;&amp;
+printf &#x27;Artkeep URL: &#x27; &amp;&amp; read -r server &amp;&amp; [ -n &quot;$server&quot; ] &amp;&amp;
+  artkeep login --server &quot;$server&quot; &amp;&amp;
+  artkeep whoami</code></pre>
+                <button class="copy" aria-label="复制登录命令" title="复制登录命令">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="lucide lucide-copy"
+                    aria-hidden="true"
+                  >
+                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <h2>2. 合并到客户端配置</h2>
+          <p>保留已有服务，把 artkeep 条目加到客户端的 MCP 服务列表，然后重启客户端。不同客户端的配置文件格式可能不同。</p>
+          <div class="code">
+            <pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;artkeep&quot;: {
+      &quot;command&quot;: &quot;artkeep&quot;,
+      &quot;args&quot;: [
+        &quot;mcp&quot;
+      ]
+    }
+  }
+}</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>3. 验证读取权限</h2>
+          <blockquote>请调用 Artkeep 的 list_artifacts，设置 limit 为 1，只告诉我能否正常访问。</blockquote>
+          <p>
+            默认仅允许访问启动目录内的本地文件。需要指定工作区时，将服务的环境变量
+            <code>ARTKEEP_MCP_ROOT</code> 设为该目录的绝对路径。
+          </p>
+          <a href="https://github.com/xohmai/artkeep/blob/main/docs/reference.md#mcp">查看完整工具清单</a>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#cli" rel="prev"><span>上一篇</span>CLI 与 Skill</a
+            ><a href="#share" rel="next"><span>下一篇</span>访问权限与外链</a>
+          </nav>
+        </article>
+        <article id="share" class="article">
+          <div class="breadcrumb">团队协作<span>访问权限与外链</span></div>
+          <h1>谁能打开这份文件？</h1>
+          <p>普通链接和 ID 用来定位工件。站内可见范围决定哪些账号能访问，公开外链单独管理。</p>
+          <h2>仅自己可见</h2>
+          <p>仅创建者和管理员可访问。这是初始默认值，管理员可调整新建默认值。发布前请检查可见范围。</p>
+          <h2>团队开放</h2>
+          <p>在详情页的<b>分享</b>面板中开启。该站点的所有登录成员都可以查看、评论、追加版本和分享，无需另传一份文件。</p>
+          <h2>免登录外链</h2>
+          <p>
+            对方没有该站点账号时，在<b>分享</b>里单独创建外链，设置有效期、口令和下载权限。外链始终展示最新版，请留意后续发布的内容。
+          </p>
+          <blockquote>
+            改回<b>仅自己可见</b>不会撤回已有外链。如果需要停止外部访问，在分享面板中单独撤回相应链接。
+          </blockquote>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#mcp" rel="prev"><span>上一篇</span>MCP 配置</a
+            ><a href="#history" rel="next"><span>下一篇</span>评论与版本</a>
+          </nav>
+        </article>
+        <article id="history" class="article">
+          <div class="breadcrumb">团队协作<span>评论与版本</span></div>
+          <h1>更新内容，保留原链接</h1>
+          <p>评论属于具体版本。更新时追加到原工件，固定链接和 ID 都会保留。</p>
+          <ol>
+            <li><strong>在对应版本留言</strong>打开工件，选中要评审的版本，在评论区说明要改的内容。</li>
+            <li>
+              <strong>追加完整版本</strong
+              >在<b>更多操作</b>中选择<b>追加版本</b>，放入修改后的整个目录。漏传的文件只会保留在旧版本中。
+            </li>
+            <li><strong>从原链接复核</strong>原链接打开最新版。点击评论旁的版本号，就能回看当时的文件。</li>
+          </ol>
+          <h2>让 AI 根据评论更新</h2>
+          <blockquote>
+            先读工件 78szmc
+            的最新版本和评论，按反馈补充单次导出上限，同步更新原型并保留字段表。给我看改动，确认后用刚读到的版本号作为
+            baseline，追加完整目录。
+          </blockquote>
+          <p>如果其他人已发布新版，应重新读取、合并后再提交。</p>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#share" rel="prev"><span>上一篇</span>访问权限与外链</a
+            ><a href="#deploy" rel="next"><span>下一篇</span>部署自己的站点</a>
+          </nav>
+        </article>
+        <article id="deploy" class="article">
+          <div class="breadcrumb">管理与运维<span>部署自己的站点</span></div>
+          <h1>用 Docker 启动 Artkeep</h1>
+          <p>已有站点和账号？打开管理员提供的站点并登录，按<a href="#upload">上传步骤</a>操作即可。</p>
+          <h2>1. 启动服务</h2>
+          <p>准备 Git 和 Docker Compose。首次注册前请限制 8787 端口的访问范围，首个注册账号将成为管理员。</p>
+          <div class="code">
+            <pre><code>git clone https://github.com/xohmai/artkeep.git
+cd artkeep
+docker compose up -d
+curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8787/api/health</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
+          <h2>2. 创建管理员账号</h2>
+          <p>
+            看到 <code>{&quot;ok&quot;:true}</code> 后，在部署机器上打开
+            <code>http://localhost:8787</code> 注册。公开注册随后自动关闭。要添加同事，请打开管理后台的成员页。
+          </p>
+          <h2>3. 跨设备访问</h2>
+          <p>使用另一台电脑能访问的地址。远程部署建议配置 HTTPS 和 <code>ARTKEEP_ORIGIN</code>，再测试上传和登录。</p>
+          <a href="https://github.com/xohmai/artkeep/blob/main/docs/operations.md#反向代理">反向代理示例</a>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#history" rel="prev"><span>上一篇</span>评论与版本</a
+            ><a href="#admin" rel="next"><span>下一篇</span>管理与备份</a>
+          </nav>
+        </article>
+        <article id="admin" class="article">
+          <div class="breadcrumb">管理与运维<span>管理与备份</span></div>
+          <h1>管理成员与站点数据</h1>
+          <p>管理员在<b>管理后台</b>维护成员、系统设置和 API 密钥，也可以在操作记录里追溯变更。</p>
+          <h2>成员和密钥</h2>
+          <p>
+            在<b>成员</b>里添加账号，在<b>系统设置</b>核对公开注册、默认可见范围和上传上限。给自动化任务单独签发最小权限密钥，设置有效期，不再需要时及时吊销。
+          </p>
+          <h2>审计</h2>
+          <p>在<b>操作记录</b>按成员和操作类型查找事件。CLI 退出只清除本地凭证，需要终止密钥访问时请在后台吊销。</p>
+          <h2>备份和恢复</h2>
+          <p>
+            Docker 部署时，先确认实际挂载的数据卷。在维护窗口停止写入，完整备份
+            <code>/data</code>，包含数据库、原件和签名密钥。外部指定的 <code>ARTKEEP_SECRET</code> 需单独加密保管。
+          </p>
+          <p>用隔离环境和空卷演练恢复，确认历史版本、文件、评论和权限正常后再切换。不要覆盖在线数据卷。</p>
+          <a href="https://github.com/xohmai/artkeep/blob/main/docs/operations.md#备份与恢复">完整备份和恢复步骤</a>
+          <nav class="pager" aria-label="文档翻页">
+            <a href="#deploy" rel="prev"><span>上一篇</span>部署自己的站点</a>
+          </nav>
+        </article>
       </div>
-    </nav>
-  </aside>
-  <main id="content" tabindex="-1">
-    <article class="docs-body">
-      <header class="docs-hero">
-        <h1 id="overview" tabindex="-1">Artkeep 使用指南</h1>
-        <p class="docs-lead">快速部署、发布第一份工件，并完成人机协同评审闭环。</p>
-      </header>
-      <div class="docs-cards" aria-label="快速入口">
-        <a class="docs-card" href="#快速开始"><strong>5 分钟自部署</strong><span>Docker 一键启动、健康检查与首位管理员初始化</span></a>
-        <a class="docs-card" href="reference.html"><strong>CLI 与 MCP 速查</strong><span>命令行参数、本地 MCP 9 个工具与 Python 兜底</span></a>
-        <a class="docs-card" href="operations.html"><strong>生产部署与运维</strong><span>Nginx 反向代理、密钥权限与离线备份恢复</span></a>
-      </div>
-<p><strong>你和 Agent 的共享工件库。</strong> 把技术文档、代码、数据表和交互网页作为整份工件发布。团队按版本评审留言，Agent 读取反馈后持续更新，固定链接始终指向最新版。</p>
-<p>单个工件可包含单文件或完整目录（保留相对路径），浏览器直接预览 Markdown、代码、JSON、PDF、Word、Excel、CSV、图片、音视频及沙箱多文件 HTML。演示文稿与加密 PDF 需下载原件查看。</p>
-<h2 id="快速开始" tabindex="-1">快速开始<a href="#快速开始" class="permalink" aria-label="定位到快速开始">#</a></h2>
-<aside class="callout callout-tip"><p class="callout-title">提示</p><p><strong>团队已有实例？</strong> 直接向管理员获取站点地址与账号，跳至<a href="#%E5%8F%91%E5%B8%83%E7%AC%AC%E4%B8%80%E4%BB%BD%E5%B7%A5%E4%BB%B6">发布第一份工件</a>或<a href="#%E6%8E%A5%E5%85%A5-agent">接入 Agent</a>。网页上传无需安装 Node.js。</p></aside>
-<p>自行部署需要 Git 与 Docker Compose，默认映射宿主机 <code>8787</code> 端口：</p>
-<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">git</span> clone https://github.com/xohmai/<span class="hl-kw">artkeep</span>.<span class="hl-kw">git</span>
-<span class="hl-kw">cd</span> <span class="hl-kw">artkeep</span>
-<span class="hl-kw">docker</span> compose up <span class="hl-flag">-d</span>
-<span class="hl-kw">curl</span> <span class="hl-flag">-fsS</span> <span class="hl-flag">--retry</span> 10 <span class="hl-flag">--retry-all-errors</span> <span class="hl-flag">--retry-delay</span> 1 http://localhost:8787/api/health</code></pre></div>
-<p>收到 <code>{&quot;ok&quot;:true}</code> 后打开 <a href="http://localhost:8787">http://localhost:8787</a>（远程请换为实际地址）注册账号。</p>
-<aside class="callout callout-important"><p class="callout-title">关键规则</p><p><strong>第一个注册的账号会成为管理员</strong>，注册完成后公开注册自动关闭。初始化前请限制 <code>8787</code> 端口访问，后续在「管理后台 → 成员」添加同事。</p></aside>
-<p>单容器内置网页与 API，SQLite、原件和签名密钥全部持久化在 <code>/data</code>。反向代理、环境变量与备份恢复见<a href="operations.html">部署与运维</a>。</p>
-<h2 id="发布第一份工件" tabindex="-1">发布第一份工件<a href="#发布第一份工件" class="permalink" aria-label="定位到发布第一份工件">#</a></h2>
-<p>用一份虚构的 <code>GET /v1/projects</code> 接口文档体验完整协作流：<a href="../assets/projects-api.zip">下载示例包</a>并解压，或直接生成最小示例：</p>
-<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">mkdir</span> <span class="hl-flag">-p</span> projects-api/examples
-<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;# 项目列表 API&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> <span class="hl-str">&#x27;`GET /v1/projects`&#x27;</span> <span class="hl-str">&#x27;&#x27;</span> \
-  <span class="hl-str">&#x27;将响应中的 `next_cursor` 作为下一次请求的 `cursor`。&#x27;</span> &gt; projects-api/api.md
-<span class="hl-kw">printf</span> <span class="hl-str">&#x27;%s\n&#x27;</span> <span class="hl-str">&#x27;{&quot;items&quot;:[{&quot;id&quot;:&quot;p1&quot;}],&quot;next_cursor&quot;:&quot;p1&quot;}&#x27;</span> &gt; projects-api/examples/first.json</code></pre></div>
-<ol>
-<li><strong>发布 v1</strong>：点击「上传」拖入 <code>projects-api</code> 目录，选 <code>api.md</code> 为主文件并发布（默认仅自己可见），保存固定链接。</li>
-<li><strong>按版本留言</strong>：切为「团队开放」请同事评审，或自己留一条评论，如「客户端何时停止翻页？请写明 <code>next_cursor</code> 为 <code>null</code> 的规则并补充末页示例」。</li>
-<li><strong>追加 v2</strong>：把链接交给已接入的 Agent，或手动补全 <code>api.md</code> 与 <code>examples/last.json</code>，在「更多操作 → 追加版本」上传完整目录。</li>
-<li><strong>原链接复核</strong>：打开原链接即见 v2 与三份文件，点击旧评论旁的 <code>v1</code> 徽章可回看初稿。命令行端到端教程见<a href="reference.html#%E6%8E%A5%E5%8F%A3%E6%96%87%E6%A1%A3%E8%AF%84%E5%AE%A1">接口文档评审</a>。</li>
-</ol>
-<aside class="callout callout-warning"><p class="callout-title">注意</p><p><strong>每版都是完整快照</strong>：追加版本时必须提交该版的全部文件，漏传文件仅保留在旧版本中。协作更新时请先读取最新版与评论，并传入 <code>baseline</code> 防止覆盖他人提交。</p></aside>
-<h2 id="接入-agent" tabindex="-1">接入 Agent<a href="#接入-agent" class="permalink" aria-label="定位到接入 Agent">#</a></h2>
-<div class="table-wrap" tabindex="0"><table><thead><tr><th>使用场景</th><th>推荐方式</th><th>环境要求</th></tr></thead><tbody><tr><td>带终端的 Coding Agent</td><td><strong>CLI + Agent Skill</strong></td><td>Node.js ≥ 22.12.0</td></tr><tr><td>无 Node.js 环境</td><td><strong>Skill 内置 Python 脚本</strong></td><td>Python 3.8+（零外部依赖）</td></tr><tr><td>桌面端 / 本地 stdio 客户端</td><td><strong>本地 MCP 服务</strong></td><td>Node.js ≥ 22.12.0</td></tr></tbody></table></div>
-<h3 id="cli-与-skill推荐" tabindex="-1">CLI 与 Skill（推荐）<a href="#cli-与-skill推荐" class="permalink" aria-label="定位到CLI 与 Skill（推荐）">#</a></h3>
-<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">npm</span> install <span class="hl-flag">-g</span> <span class="hl-kw">artkeep</span>
-<span class="hl-kw">artkeep</span> login <span class="hl-flag">--server</span> http://localhost:8787
-<span class="hl-kw">artkeep</span> whoami
-<span class="hl-kw">npx</span> skills add xohmai/<span class="hl-kw">artkeep</span></code></pre></div>
-<h3 id="无-nodejs-环境" tabindex="-1">无 Node.js 环境<a href="#无-nodejs-环境" class="permalink" aria-label="定位到无 Node.js 环境">#</a></h3>
-<p>获取仓库中的 <a href="https://github.com/xohmai/artkeep/tree/main/skills/artkeep/">Skill 目录</a>，向管理员申请 API 密钥并配置环境变量 <code>ARTKEEP_SERVER</code>、<code>ARTKEEP_TOKEN</code>：</p>
-<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py whoami
-<span class="hl-kw">python3</span> skills/<span class="hl-kw">artkeep</span>/scripts/artkeep_api.py list <span class="hl-flag">--limit</span> 3</code></pre></div>
-<h3 id="本地-mcp-客户端" tabindex="-1">本地 MCP 客户端<a href="#本地-mcp-客户端" class="permalink" aria-label="定位到本地 MCP 客户端">#</a></h3>
-<p>完成 <code>artkeep login</code> 后配置 <code>artkeep mcp</code>（默认以进程启动目录为根，跨目录可设 <code>ARTKEEP_MCP_ROOT</code>），完整配置与工具清单见 <a href="reference.html#mcp">CLI 与 MCP 速查</a>。</p>
-<p>接入后先做一次只读验证，再把工件链接和下方指令交给 Agent：</p>
-<blockquote>
-<p>读取这份工件的最新版本和评论，补齐分页停止条件与末页示例 <code>examples/last.json</code>，保留原有示例。先给我看改动，确认后用刚读到的版本号作 <code>baseline</code> 提交完整目录，返回原链接和新版号。</p>
-</blockquote>
-<h2 id="权限与分享" tabindex="-1">权限与分享<a href="#权限与分享" class="permalink" aria-label="定位到权限与分享">#</a></h2>
-<ul>
-<li><strong>站内可见范围</strong>：新建默认「仅自己可见」（创建者与管理员可看，管理员可修改全局默认值）；切为「团队开放」后，所有登录成员可查阅、评论、追加版本和分享。</li>
-<li><strong>公开外链</strong>：免登录且始终指向最新版，可设有效期、口令与下载权限。</li>
-</ul>
-<aside class="callout callout-warning"><p class="callout-title">注意</p><p><strong>改回「仅自己可见」不会自动撤回已创建的公开外链。</strong> 如需停止外部访问，请在分享面板单独撤回或运行 <code>artkeep unshare</code>。</p></aside>
-<h2 id="源码开发" tabindex="-1">源码开发<a href="#源码开发" class="permalink" aria-label="定位到源码开发">#</a></h2>
-<p>需要 Node.js ≥ 24 与 pnpm（版本见 <a href="https://github.com/xohmai/artkeep/blob/main/package.json">package.json</a>）：</p>
-<div class="code"><div class="code-label">Bash</div><pre tabindex="0"><code class="language-bash"><span class="hl-kw">pnpm</span> install
-<span class="hl-kw">pnpm</span> build
-<span class="hl-kw">pnpm</span> typecheck &amp;&amp; <span class="hl-kw">pnpm</span> test
-<span class="hl-kw">pnpm</span> start</code></pre></div>
-<h2 id="许可证" tabindex="-1">许可证<a href="#许可证" class="permalink" aria-label="定位到许可证">#</a></h2>
-<p><a href="https://github.com/xohmai/artkeep/blob/main/LICENSE">Apache-2.0</a></p>
-    </article>
-    <nav class="docs-pager" aria-label="文档翻页">
-      
-      <a rel="next" href="reference.html">CLI 与 MCP 速查<svg aria-hidden="true" class="icon"><use href="#i-arrow-right"/></svg></a>
-    </nav>
-    <div class="docs-meta">
-      <a href="https://github.com/xohmai/artkeep/blob/main/README.md" target="_blank" rel="noopener">在 GitHub 查看原文<svg aria-hidden="true" class="icon"><use href="#i-arrow-up-right"/></svg></a>
-      <a href="#overview">回到顶部<svg aria-hidden="true" class="icon"><use href="#i-arrow-up"/></svg></a>
-    </div>
-  </main>
-</div>
-<dialog id="contents-drawer" aria-labelledby="drawer-label">
-  <div class="drawer-bar"><strong id="drawer-label">文档目录</strong><button type="button" autofocus aria-label="关闭目录"><svg aria-hidden="true" class="icon"><use href="#i-x"/></svg></button></div>
-</dialog>
-<template id="copy-button">
-  <button type="button" class="copy" aria-label="复制代码"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span role="status"></span></button>
-</template>
-</body>
+    </main>
+    <dialog aria-label="截图预览">
+      <form method="dialog">
+        <span></span
+        ><button aria-label="关闭">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="lucide lucide-x"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </form>
+      <img alt="" />
+    </dialog>
+  </body>
 </html>
