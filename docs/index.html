@@ -154,7 +154,7 @@
         <section>
           <h2>AI 接入</h2>
           <a href="#agent" data-terms="AI 接入 自动 Agent Claude Code Codex Cursor 授权 把这句话发给 AI">一句话接入 AI</a
-          ><a href="#cli" data-terms="AI 接入 终端 Node.js 登录 下载 发布 安装 Python 用命令行处理工件">CLI 与 Skill</a
+          ><a href="#cli" data-terms="AI 接入 终端 Node.js 登录 下载 发布 编辑 更新 标签 标题 安装 Python 用命令行处理工件">CLI 与 Skill</a
           ><a href="#mcp" data-terms="AI 接入 stdio IDE 工具 在桌面客户端接入 MCP">MCP 配置</a>
         </section>
         <section>
@@ -755,6 +755,29 @@ artkeep get 78szmc --out ./orders</code></pre>
               </svg>
             </button>
           </div>
+          <h2>修改标题与标签</h2>
+          <p>只需修改标题、描述、标签或所属项目时，无需重发版本，直接用 <code>update</code> 更新即可（也支持 <code>--add-tag</code> / <code>--remove-tag</code> 增删单个标签）。</p>
+          <div class="code">
+            <pre><code>artkeep update 78szmc --title &quot;订单批量导出需求（已评审）&quot; --add-tag 已确认</code></pre>
+            <button class="copy" aria-label="复制" title="复制">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="lucide lucide-copy"
+                aria-hidden="true"
+              >
+                <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+              </svg>
+            </button>
+          </div>
           <p>
             没有 Node.js？可使用
             <a href="https://github.com/xohmai/artkeep/tree/main/skills/artkeep">Skill 自带的 Python 脚本</a>，需要 Python
@@ -893,7 +916,7 @@ printf &#x27;Artkeep URL: &#x27; &amp;&amp; read -r server &amp;&amp; [ -n &quot
             的最新版本和评论，按反馈补充单次导出上限，同步更新原型并保留字段表。给我看改动，确认后用刚读到的版本号作为
             baseline，追加完整目录。
           </blockquote>
-          <p>如果其他人已发布新版，应重新读取、合并后再提交。</p>
+          <p>如果其他人已发布新版，应重新读取、合并后再提交。若只需修改标题、描述、标签或所属项目，可在详情页<b>更多操作 → 编辑信息</b>或通过 <code>artkeep update</code> 直接更新，无需追加新版本。</p>
           <nav class="pager" aria-label="文档翻页">
             <a href="#share" rel="prev"><span>上一篇</span>访问权限与外链</a
             ><a href="#deploy" rel="next"><span>下一篇</span>部署自己的站点</a>
