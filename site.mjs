@@ -40,7 +40,7 @@ for (const link of previews) {
     dialog.showModal();
   });
 }
-dialog.addEventListener("click", (event) => {
+dialog?.addEventListener("click", (event) => {
   if (event.target === dialog) dialog.close();
 });
 

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { agentPrompt, loginCommand, mcpConfig, skillCommand } from "../setup.mjs";
 
 const site = new URL("../", import.meta.url);
-const pages = ["index.html", "docs/index.html"];
+const pages = ["index.html", "docs/index.html", "changelog/index.html"];
 const read = (name) => readFileSync(new URL(name, site), "utf8");
 
 for (const name of pages) {
@@ -27,6 +27,7 @@ for (const name of pages) {
       }
     }
   });
+  if (name === "changelog/index.html") continue;
   test(`${name} 静态接入说明与复制内容一致`, () => {
     const text = html.replaceAll("&quot;", '"').replaceAll("&amp;", "&").replaceAll("&#x27;", "'");
     assert.ok(text.replace(/\s+/g, " ").includes(agentPrompt("")));

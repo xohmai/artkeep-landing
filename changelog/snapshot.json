@@ -1,0 +1,68 @@
+[
+  {
+    "tag": "v0.4.0",
+    "title": "",
+    "published": "2026-12-25T02:27:20Z",
+    "html": "<p>v0.4.0</p>\n<ul>\n<li><strong>服务端接口扩展</strong>：<code>PATCH /api/artifacts/:id</code> 支持按需更新标题、描述、标签、所属项目及可见范围（复用 <code>canManageArtifact</code> 权限与发布校验规则，切换或移出项目时自动清理空项目）；仅修改元信息时刷新 <code>updatedAt</code> 并记入 <code>update</code> 操作记录（归类至「发布」筛选），仅调整可见范围保持原有语义与 <code>visibility</code> 记录。</li>\n<li><strong>网页端编辑与描述展示</strong>：工件详情页「更多操作」新增「编辑信息」弹窗（支持编辑标题、描述、标签及项目，不生成新版本）；详情页顶部新增工件描述展示；管理后台操作记录补充「编辑」图标与文案。</li>\n<li><strong>CLI、MCP 与 Python 脚本</strong>：新增 <code>artkeep update &lt;id&gt;</code>（支持 <code>--title</code>、<code>--description</code> / <code>--clear-description</code>、<code>--tag</code> / <code>--add-tag</code> / <code>--remove-tag</code> / <code>--clear-tags</code>、<code>--project</code> / <code>--clear-project</code>、<code>--team</code> / <code>--private</code> 与 <code>--json</code>），新增 MCP 工具 <code>update_artifact</code>（共 11 个工具），并同步更新零依赖 Python 兜底脚本。CLI 版本升级至 0.4.0。</li>\n<li><strong>文档与测试</strong>：同步更新 CLI/MCP 速查、中英文 CLI README 与 Agent Skill 指引，补齐服务端、CLI、MCP 与工具函数测试。</li>\n</ul>"
+  },
+  {
+    "tag": "v0.3.2",
+    "title": "",
+    "published": "2026-12-24T01:13:46Z",
+    "html": "<h3>官网与使用文档</h3>\n<ul>\n<li><a href=\"https://xohmai.github.io/artkeep-landing/\" rel=\"nofollow\">Artkeep 官网</a> 更新了首页和独立文档站，支持明暗主题、移动端和可交互的粒子标题。开启减少动态效果时保留静态标题。</li>\n<li><a href=\"https://xohmai.github.io/artkeep-landing/docs/\" rel=\"nofollow\">快速开始</a> 分别介绍如何使用已有站点和自行部署。接入 AI、CLI 和 MCP 时，使用自己的 Artkeep 站点地址。</li>\n<li>中英文 README 新增真实界面截图和<a href=\"https://xohmai.github.io/artkeep-landing/docs/#orders\" rel=\"nofollow\">订单批量导出案例</a>。从发布需求、按版本评论到让另一个 Agent 读取已确认的 v2，再单独发布交付材料。</li>\n</ul>\n<h3>体验案例</h3>\n<p><a href=\"https://github.com/xohmai/artkeep/raw/v0.3.2/docs/examples/order-export/order-export.zip\">下载示例包</a> 后可离线打开 HTML 原型，比较 10,000 条和 10,001 条订单的交互。示例报告只覆盖原型测试。</p>\n<p>本次更新集中在官网、文档和示例。服务端和 CLI 运行代码没有变化，无需迁移数据或升级 CLI。npm 上的 <code>artkeep</code> 保持 0.3.0。</p>"
+  },
+  {
+    "tag": "v0.3.1",
+    "title": "",
+    "published": "2026-12-21T06:56:50Z",
+    "html": "<h3>新增与改进</h3>\n<ul>\n<li><strong>服务端流式打包下载</strong>：新增 <code>GET / HEAD /api/artifacts/:id/versions/:version/archive</code>（成员/API 密钥）与 <code>GET / HEAD /api/shared/:token/archive</code>（公开分享外链）接口，基于 <code>yazl</code> 按文件顺序惰性流式打成 ZIP（保留目录结构与顶层版本目录，已压缩二进制格式 STORE、文本类 DEFLATE），打包前校验权限、允许下载开关及磁盘文件存在性，客户端中断时即时释放读流。</li>\n<li><strong>网页端全量下载入口</strong>：工件详情页「下载」菜单与公开分享页顶栏在多文件版本下新增「下载全部 (.zip)」入口，先通过 <code>HEAD</code> 预检权限与状态，再交由浏览器原生流式落盘，避免大体积压缩包占满前端内存。</li>\n<li><strong>测试覆盖</strong>：补充服务端整版打包下载测试（目录结构、压缩策略、HEAD 预检、权限与外链校验、磁盘缺文件兜底）。</li>\n</ul>"
+  },
+  {
+    "tag": "v0.3.0",
+    "title": "",
+    "published": "2026-12-21T07:12:20Z",
+    "html": "<h3>新增与改进</h3>\n<ul>\n<li><strong>MCP 读取能力增强</strong>：<code>read_artifact</code> 文本改为按 256 KiB 分段读取（返回 <code>offset</code> / <code>nextOffset</code>），支持跨多字节字符边界续读；png/jpeg/webp/gif 图片（≤ 8 MiB）直接返回 MCP 图片内容块，SVG 按文本返回。</li>\n<li><strong>新增 MCP <code>download_artifact</code></strong>：把单个文件或整个版本按相对路径下载到允许根目录内的本地目录（<code>out</code> 必填），默认不覆盖已有文件，支持 <code>overwrite: true</code>；校验路径穿越与符号链接越界。</li>\n<li><strong>Skill 与文档同步</strong>：更新 Agent Skill 下载指引、MCP 工具清单及中英文说明，CLI 版本升级到 0.3.0。</li>\n</ul>\n<h3>CLI 安装 / 升级</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.3.0\"><pre>npm install -g artkeep@0.3.0</pre></div>"
+  },
+  {
+    "tag": "v0.2.2",
+    "title": "",
+    "published": "2026-12-16T07:35:26Z",
+    "html": "<h3>修复与改进</h3>\n<ul>\n<li><strong>版本文件对比修复</strong>：接口返回文件 <code>sha256</code> 摘要，前端按路径与内容摘要准确判定新增、修改、删除与未变，解决未改动文件在追加完整快照后被误判为修改的问题，并补充服务端与前端单测。</li>\n<li><strong>Web 界面细节优化</strong>：优化版本对比弹窗的长路径断行与大小列宽对齐；修正「管理后台 → 成员」页关于可见范围的说明文案。</li>\n<li><strong>文档与 CLI 说明默认中文并精简</strong>：仓库主 <code>README.md</code>、<code>packages/cli/README.md</code>、<code>docs/reference.md</code> 与 <code>docs/operations.md</code> 统一默认使用中文（英文版保留为 <code>README.en.md</code>、<code>packages/cli/README.en.md</code>），大幅提炼重点并同步官网文档站。</li>\n</ul>"
+  },
+  {
+    "tag": "v0.2.1",
+    "title": "",
+    "published": "2026-12-16T02:51:25Z",
+    "html": "<h3>新增与改进</h3>\n<ul>\n<li><strong>CLI 与 MCP 能力对齐</strong>：\n<ul>\n<li>新增 <code>artkeep comment &lt;id&gt; [内容]</code> 命令，支持按时间顺序查看评论（<code>-v</code> 可筛选版本）与发表评论。</li>\n<li><code>artkeep publish</code> 追加版本新增 <code>--baseline &lt;版本号&gt;</code> 乐观锁参数，防止多人 / 多 Agent 覆盖更新。</li>\n<li><code>artkeep get --json</code> 同步返回按时间正序排列的 <code>comments</code> 字段。</li>\n<li>CLI 最低 Node.js 要求放宽至 <strong>Node.js &gt;= 22.12.0</strong>（覆盖 Node 22 LTS+）。</li>\n</ul>\n</li>\n<li><strong>Agent Skill 升级与无 Node 兜底</strong>：\n<ul>\n<li>升级 <code>skills/artkeep/SKILL.md</code>，支持带终端的 Coding Agent 直接通过 <strong>CLI + Skill</strong> 接入（无需配置 MCP）。</li>\n<li>新增零依赖 Python 3 兜底脚本（<code>skills/artkeep/scripts/artkeep_api.py</code>），本机未安装 Node.js 时配置 <code>ARTKEEP_SERVER</code> / <code>ARTKEEP_TOKEN</code> 即可直接通过 Skill 调接口使用。</li>\n</ul>\n</li>\n<li><strong>Web 评论区优化</strong>：\n<ul>\n<li>评论面板默认展示全部版本的评论，当前查看版本的 <code>vN</code> 徽章高亮显示，其他版本以弱化样式区分并支持一键跳转对应版本。</li>\n</ul>\n</li>\n</ul>"
+  },
+  {
+    "tag": "v0.2.0",
+    "title": "",
+    "published": "2026-12-16T02:18:32Z",
+    "html": "<h3>更新内容</h3>\n<ul>\n<li><strong>工件可见范围控制</strong>：新增 <code>private</code>（仅自己与管理员可见）与 <code>team</code>（在团队中开放）两级可见性。新建工件默认仅自己可见，管理员可在「管理后台 → 系统设置」中调整全站默认可见范围；存量老工件经数据库迁移后默认保持团队可见。</li>\n<li><strong>全链路权限隔离与管理员视图</strong>：列表、详情、文件内容直链、沙箱预览凭证、评论、追加版本、分享与库概况统计全面接入可见范围鉴权，私密项目名和标签不向其他成员泄露；管理员首页默认不混入他人私密工件，可通过筛选栏「含他人私密」按需查看全部成员工件。</li>\n<li><strong>网页端体验升级</strong>：发布页支持选择可见范围；分享弹窗整合「团队内可见范围」与免登录公开分享链接（私密工件依然允许创建者建外链）；详情页顶栏展示可交互可见性徽章，无权访问私密工件时给出清晰提示。</li>\n<li><strong>CLI、MCP 与文档更新</strong>：CLI 新增 <code>artkeep visibility &lt;id&gt; &lt;private|team&gt;</code>、<code>publish --team/--private</code>、<code>list --visibility/--all</code>；MCP 新增 <code>set_artifact_visibility</code> 工具并扩展 <code>publish_artifact</code> / <code>list_artifacts</code> 参数；同步更新 Skill、中英文文档与官网。</li>\n</ul>\n<h3>CLI 安装 / 升级</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.2.0\"><pre>npm install -g artkeep@0.2.0</pre></div>"
+  },
+  {
+    "tag": "v0.1.4",
+    "title": "",
+    "published": "2026-12-16T01:44:18Z",
+    "html": "<h3>更新内容</h3>\n<ul>\n<li><strong>MCP 路径引导与报错优化</strong>：<code>publish_artifact</code> 工具说明、<code>path</code> 参数描述及服务 <code>instructions</code> 动态暴露当前允许根目录（<code>ARTKEEP_MCP_ROOT</code> / 启动目录），明确引导 Agent 优先传绝对路径；相对路径找不到文件时明确说明解析基准目录并提示改传绝对路径；同步更新 Skill 与文档示例。</li>\n<li><strong>网页端下载体验优化</strong>：下载原件改为流式读取并汇报实时进度，补充按钮加载动画、大文件降级页进度条、Toast 实时进度与防重复触发。</li>\n<li><strong>网页端修复</strong>：修复公开分享页文件列表选中指示条与文件图标重叠的问题。</li>\n</ul>\n<h3>CLI 安装 / 升级</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.1.4\"><pre>npm install -g artkeep@0.1.4</pre></div>"
+  },
+  {
+    "tag": "v0.1.3",
+    "title": "",
+    "published": "2026-12-15T07:08:04Z",
+    "html": "<h3>更新内容</h3>\n<ul>\n<li><strong>应用与 CLI 文档入口</strong>：集中收口官网与 GitHub 仓库地址，在用户菜单、工件库 CLI 提示区、创建 API 密钥弹窗、管理后台「关于 Artkeep」、未登录分享页及登录页补充克制的文档与仓库入口，并在 <code>artkeep --help</code> 底部展示官网与仓库地址。</li>\n<li><strong>网页端修复</strong>：\n<ul>\n<li>统一修复非 HTTPS 环境下弹窗、下拉菜单及各类弹层内复制按钮静默失败或复制为空的问题；</li>\n<li>修复「密钥已创建」弹窗长命令横向溢出容器边界的问题。</li>\n</ul>\n</li>\n<li><strong>MCP、Docker 与文档修复</strong>：\n<ul>\n<li>MCP 相对路径按 <code>ARTKEEP_MCP_ROOT</code> 解析并拒绝空白路径；</li>\n<li>修复 <code>docker-compose.yml</code> 空 <code>environment</code> 校验报错；</li>\n<li>精简项目说明文档，新增英文主 README 与双语切换，并关联官网 Landing Page 地址。</li>\n</ul>\n</li>\n</ul>\n<h3>CLI 安装 / 升级</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.1.3\"><pre>npm install -g artkeep@0.1.3</pre></div>"
+  },
+  {
+    "tag": "v0.1.2",
+    "title": "",
+    "published": "2026-12-14T10:43:22Z",
+    "html": "<h3>更新内容</h3>\n<ul>\n<li><strong>签名沙箱网页预览</strong>：新增短时签名预览通道 <code>/api/preview/:token/*</code>，支持页内交互脚本及多文件 ES Module / Vite 分包加载，保持无 <code>allow-same-origin</code> 隔离；同步补齐字体（<code>woff</code>/<code>woff2</code>/<code>ttf</code>/<code>otf</code>）、<code>ico</code> 与 <code>wasm</code> 的 MIME 类型。</li>\n<li><strong>全屏网页预览路由</strong>：新增 <code>/p/:artifactId</code>（登录可见）与 <code>/s/:token/preview</code>（沿用分享口令与撤回校验），点击「在新窗口打开」保持干净地址，不再暴露内部签名链接。</li>\n<li><strong>界面与自部署修复</strong>：\n<ul>\n<li>优化登录页宽屏与移动端的左右留白和对齐；</li>\n<li>修正创建 API 密钥后弹窗里的错误接入提示，改为可直接复制的 <code>artkeep login</code> 命令，并清理多处冗余或过时提示文案；</li>\n<li>修复从源码直接启动时默认数据目录落到 <code>apps/data</code> 的问题，统一为 <code>apps/server/data</code>。</li>\n</ul>\n</li>\n</ul>\n<h3>CLI 安装 / 升级</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.1.1\"><pre>npm install -g artkeep@0.1.1</pre></div>"
+  },
+  {
+    "tag": "v0.1.1",
+    "title": "",
+    "published": "2026-12-14T09:19:11Z",
+    "html": "<h3>修复</h3>\n<ul>\n<li><strong>Excel 预览</strong>：修复含整行空白时稀疏数组导致空表格的问题；开启 <code>cellStyles</code> 并按列号对齐保留原表列宽。</li>\n<li><strong>多文件 HTML 预览</strong>：在保持 <code>sandbox=\"\"</code> 隔离的前提下，自动内联同版本相对路径的样式表（含 <code>@import</code>）、图片/SVG 和脚本，登录详情页、公开分享页与新窗口打开均生效。</li>\n<li><strong>CLI 与网页细节</strong>：<code>artkeep get</code> 在单文件下载、整版下载与读取文本时正确支持 <code>--json</code> 输出；修正网页端历史版本复制的 CLI 命令参数为 <code>-v</code>。</li>\n</ul>\n<h3>安装 / 升级 CLI</h3>\n<div class=\"highlight highlight-source-shell notranslate position-relative overflow-auto\" data-snippet-clipboard-copy-content=\"npm install -g artkeep@0.1.1\"><pre>npm install -g artkeep@0.1.1</pre></div>"
+  }
+]

@@ -10,7 +10,13 @@
 python3 -m http.server 8800 --bind 127.0.0.1
 ```
 
-打开 [首页](http://127.0.0.1:8800/) 或 [快速开始](http://127.0.0.1:8800/docs/)。静态服务器应为 `.mjs` 返回 JavaScript 的 MIME 类型。
+打开 [首页](http://127.0.0.1:8800/)、[快速开始](http://127.0.0.1:8800/docs/) 或 [更新日志](http://127.0.0.1:8800/changelog/)。静态服务器应为 `.mjs` 返回 JavaScript 的 MIME 类型。
+
+## 更新日志
+
+页面从 [Artkeep Releases](https://github.com/xohmai/artkeep/releases) 读取正式版，保留 GitHub 列表顺序，以北京时间显示日期。浏览器先显示缓存或 `changelog/snapshot.json`，首次访问或缓存超过一小时后请求公开 API。网络异常或限流时仍可查看已保存的记录。发布说明只保留常用文本格式、代码和 HTTPS 链接。
+
+发布新版本后可在仓库根目录运行 `node scripts/sync-releases.mjs`，将更新后的快照随官网一起提交，方便首次访问时 GitHub 不可用的读者。脚本需要 Node.js 22 或更高版本，无需安装依赖或配置令牌。版本直链示例为 `changelog/#v0.3.2`。
 
 ## 维护
 
